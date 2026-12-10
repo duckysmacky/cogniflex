@@ -45,7 +45,7 @@ public class PhraseRule extends TextAnalysisRule {
                 .severity(strong ? Evidence.Severity.MEDIUM : Evidence.Severity.LOW)
                 .confidence(strong ? 0.6 : 0.45)
                 .matchedValue(phrase)
-                .explanation("AI transition/cliche phrase: \"" + phrase + "\"")
+                .explanation("AI transition/cliche phrase")
                 .build());
         }
 

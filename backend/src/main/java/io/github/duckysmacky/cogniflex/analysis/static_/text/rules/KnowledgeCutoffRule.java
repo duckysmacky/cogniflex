@@ -50,7 +50,7 @@ public class KnowledgeCutoffRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.CRITICAL)
                 .confidence(0.85)
                 .matchedValue(hit)
-                .explanation("Knowledge-cutoff / capability disclaimer: \"" + hit + "\"")
+                .explanation("Knowledge-cutoff / capability disclaimer")
                 .build());
         }
         return evidence;

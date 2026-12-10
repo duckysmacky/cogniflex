@@ -65,8 +65,7 @@ public class RepetitiveOpenerRule extends TextAnalysisRule {
                 .confidence(0.55)
                 .matchedValue("\"" + dominant.getKey() + "\" opens " + dominant.getValue() + "/" + counted
                     + " sentences")
-                .explanation("Repetitive sentence opener: \"" + dominant.getKey() + "\" begins "
-                    + dominant.getValue() + " of " + counted + " sentences")
+                .explanation("Repetitive sentence opener")
                 .build());
         }
 
@@ -75,8 +74,7 @@ public class RepetitiveOpenerRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.LOW)
                 .confidence(0.45)
                 .matchedValue(openerCounts.size() + " distinct openers across " + counted + " sentences")
-                .explanation("Low sentence-opener variety (" + openerCounts.size() + " distinct openers for "
-                    + counted + " sentences)")
+                .explanation("Low sentence-opener variety")
                 .build());
         }
 

@@ -54,7 +54,7 @@ public class DirectAiLeakageRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.CRITICAL)
                 .confidence(1.0)
                 .matchedValue(hit)
-                .explanation("Text contains assistant self-reference / refusal leakage: \"" + hit + "\"")
+                .explanation("Text contains assistant self-reference / refusal leakage")
                 .build());
         }
         return evidence;

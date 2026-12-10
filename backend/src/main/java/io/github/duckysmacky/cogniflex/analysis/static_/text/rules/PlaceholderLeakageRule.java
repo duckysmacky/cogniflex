@@ -72,7 +72,7 @@ public class PlaceholderLeakageRule extends TextAnalysisRule {
                     .severity(placeholder.severity())
                     .confidence(placeholder.confidence())
                     .matchedValue(hit)
-                    .explanation("Unfilled placeholder / template filler: \"" + hit + "\"")
+                    .explanation("Unfilled placeholder / template filler")
                     .build());
             }
         }
