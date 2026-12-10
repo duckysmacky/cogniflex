@@ -14,7 +14,7 @@ class ContentItemFactoryTest {
     @Test
     void mediaItemCarriesDetectedFormatAndDimensionsForStaticAnalysis() {
         ParsedMedia media = new ParsedMedia(
-            MediaType.IMAGE, new byte[] {1}, "a.png", "image/png", 1, "png",
+            ContentType.IMAGE, new byte[] {1}, "a.png", "image/png", 1, "png",
             MediaFormat.PNG, new Dimensions(640, 480)
         );
 
@@ -29,7 +29,7 @@ class ContentItemFactoryTest {
     @Test
     void absentFormatAndDimensionsAreNotAddedAsAttributes() {
         ParsedMedia media = new ParsedMedia(
-            MediaType.VIDEO, new byte[] {1}, "a.mp4", "video/mp4", 1, "mp4", null, null
+            ContentType.VIDEO, new byte[] {1}, "a.mp4", "video/mp4", 1, "mp4", null, null
         );
 
         ContentItem item = factory.fromMedia(media);

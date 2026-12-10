@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.processing.media;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 
 /**
  * What an upload really is, as found by {@link MediaTypeResolver}.
@@ -10,7 +10,7 @@ import io.github.duckysmacky.cogniflex.analysis.MediaType;
  * @param dimensions   header dimensions of a recognised image; {@code null} for video or an unreadable header
  */
 public record MediaInfo(
-    MediaType declaredType,
+    ContentType declaredType,
     MediaFormat format,
     Dimensions dimensions
 ) { }
