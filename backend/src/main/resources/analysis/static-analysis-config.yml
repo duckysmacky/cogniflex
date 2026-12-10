@@ -50,9 +50,6 @@ rules:
   - code: T15_SENTENCE_LENGTH_VARIANCE
     enabled: true
     weight: 12.0
-  - code: T16_PERPLEXITY
-    enabled: false
-    weight: 0.0
   - code: T17_REPETITIVE_OPENERS
     enabled: true
     weight: 10.0

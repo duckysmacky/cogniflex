@@ -33,7 +33,6 @@ class SemanticRulesTest {
     private final StaticAnalysisConfig config = new StaticAnalysisConfig();
     private final FabricatedCitationRule citations = new FabricatedCitationRule(config);
     private final ConfusableScriptRule confusables = new ConfusableScriptRule(config);
-    private final PerplexityRule perplexity = new PerplexityRule(config);
     private final TextWatermarkRule watermark = new TextWatermarkRule(config);
 
     @Test
@@ -83,10 +82,9 @@ class SemanticRulesTest {
     }
 
     @Test
-    void stubRulesNeverMatch() {
-        TextAnalysisContext context = context("Any text at all goes here for the stub rules to ignore.");
+    void stubRuleNeverMatches() {
+        TextAnalysisContext context = context("Any text at all goes here for the stub rule to ignore.");
 
-        assertFalse(perplexity.evaluate(context).matched());
         assertFalse(watermark.evaluate(context).matched());
     }
 
