@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.services;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import io.github.duckysmacky.cogniflex.config.InputLimitsProperties;
 import io.github.duckysmacky.cogniflex.exceptions.InputLimitException;
 import io.github.duckysmacky.cogniflex.exceptions.InvalidMediaException;
@@ -25,7 +25,7 @@ public class MediaContentValidator {
             throw InvalidMediaException.typeMismatch(info.declaredType(), info.format().mediaType());
         }
 
-        if (info.format().mediaType() != MediaType.IMAGE) {
+        if (info.format().mediaType() != ContentType.IMAGE) {
             return;
         }
 

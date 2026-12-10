@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.services;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import io.github.duckysmacky.cogniflex.config.InputLimitsProperties;
 import io.github.duckysmacky.cogniflex.exceptions.InputLimitException;
 import io.github.duckysmacky.cogniflex.processing.text.PreprocessedText;
@@ -35,10 +35,11 @@ public class InputLimitValidator {
         }
     }
 
-    public void validateMediaSize(MediaType mediaType, MultipartFile file) {
+    public void validateMediaSize(ContentType mediaType, MultipartFile file) {
         DataSize max = switch (mediaType) {
             case IMAGE -> limits.media().maxImageSize();
             case VIDEO -> limits.media().maxVideoSize();
+            case TEXT -> throw new IllegalArgumentException("Text is not an uploaded file");
         };
 
         if (file.getSize() > max.toBytes()) {

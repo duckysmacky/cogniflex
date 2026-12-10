@@ -59,7 +59,7 @@ public class ContentItemFactory {
         }
 
         return new ContentItem(
-            ContentType.from(InputType.MEDIA, media.mediaType()),
+            media.mediaType(),
             null,
             media.filename(),
             media.bytes(),

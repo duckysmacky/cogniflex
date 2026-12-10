@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.processing.media;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import io.github.duckysmacky.cogniflex.exceptions.MediaParsingException;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Component;
@@ -28,16 +28,16 @@ public class MediaTypeResolver {
     }
 
     public MediaInfo resolve(MultipartFile file) {
-        MediaType declaredType = declaredTypeOf(file);
+        ContentType declaredType = declaredTypeOf(file);
         MediaFormat format = MediaFormat.detect(readHead(file));
-        Dimensions dimensions = format != null && format.mediaType() == MediaType.IMAGE
+        Dimensions dimensions = format != null && format.mediaType() == ContentType.IMAGE
             ? readDimensions(file)
             : null;
 
         return new MediaInfo(declaredType, format, dimensions);
     }
 
-    private MediaType declaredTypeOf(MultipartFile file) {
+    private ContentType declaredTypeOf(MultipartFile file) {
         if (file == null || file.isEmpty()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "File is empty");
         }
@@ -49,11 +49,11 @@ public class MediaTypeResolver {
         }
 
         if (contentType.startsWith("image/")) {
-            return MediaType.IMAGE;
+            return ContentType.IMAGE;
         }
 
         if (contentType.startsWith("video/")) {
-            return MediaType.VIDEO;
+            return ContentType.VIDEO;
         }
 
         throw new ResponseStatusException(

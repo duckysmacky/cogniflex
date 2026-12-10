@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.processing.media;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import org.junit.jupiter.api.Test;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.http.HttpStatus;
@@ -29,7 +29,7 @@ class MediaTypeResolverTest {
 
         MediaInfo info = resolver.resolve(new MockMultipartFile("file", "a.png", "image/png", bytes));
 
-        assertEquals(MediaType.IMAGE, info.declaredType());
+        assertEquals(ContentType.IMAGE, info.declaredType());
         assertEquals(MediaFormat.PNG, info.format());
         org.junit.jupiter.api.Assertions.assertNotNull(info.dimensions());
     }
@@ -40,7 +40,7 @@ class MediaTypeResolverTest {
 
         MediaInfo info = resolver.resolve(new MockMultipartFile("file", "a.mp4", "video/mp4", bytes));
 
-        assertEquals(MediaType.VIDEO, info.declaredType());
+        assertEquals(ContentType.VIDEO, info.declaredType());
         assertEquals(MediaFormat.MP4, info.format());
         assertNull(info.dimensions());
     }
@@ -72,7 +72,7 @@ class MediaTypeResolverTest {
 
         MediaInfo info = resolver.resolve(text);
 
-        assertEquals(MediaType.IMAGE, info.declaredType());
+        assertEquals(ContentType.IMAGE, info.declaredType());
         assertNull(info.format());
         assertNull(info.dimensions());
     }
@@ -93,7 +93,7 @@ class MediaTypeResolverTest {
 
         MediaInfo info = resolver.resolve(new MockMultipartFile("file", "a.mp4", "video/mp4", png));
 
-        assertEquals(MediaType.VIDEO, info.declaredType());
+        assertEquals(ContentType.VIDEO, info.declaredType());
         assertEquals(MediaFormat.PNG, info.format());
     }
 
