@@ -64,8 +64,7 @@ public class MarkdownStructureRule extends TextAnalysisRule {
                 .severity(boldLeadIns >= BOLD_LEAD_IN_HIGH ? Evidence.Severity.HIGH : Evidence.Severity.MEDIUM)
                 .confidence(0.6)
                 .matchedValue(boldLeadIns + " bold lead-in list items")
-                .explanation(boldLeadIns + " \"- **Label:** …\" bold lead-in list items — a strong "
-                    + "AI list template")
+                .explanation("Bold lead-in list items (\"- **Label:** …\") - a strong AI list template")
                 .build());
         }
 
@@ -75,8 +74,7 @@ public class MarkdownStructureRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.MEDIUM)
                 .confidence(0.55)
                 .matchedValue(listLines + "/" + nonBlankLines + " lines are list items")
-                .explanation("High list-item density (" + listLines + " of " + nonBlankLines
-                    + " non-blank lines, " + formatPercent(listRatio) + ")")
+                .explanation("High list-item density")
                 .build());
         }
 
@@ -85,7 +83,7 @@ public class MarkdownStructureRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.LOW)
                 .confidence(0.45)
                 .matchedValue(boldRuns + " bold runs")
-                .explanation("Heavy inline bold usage (" + boldRuns + " **bold** spans)")
+                .explanation("Heavy inline bold usage")
                 .build());
         }
 
@@ -99,9 +97,5 @@ public class MarkdownStructureRule extends TextAnalysisRule {
             count++;
         }
         return count;
-    }
-
-    private String formatPercent(double ratio) {
-        return String.format("%.0f%%", ratio * 100);
     }
 }

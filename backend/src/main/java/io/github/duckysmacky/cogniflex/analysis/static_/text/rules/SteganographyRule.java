@@ -69,7 +69,7 @@ public class SteganographyRule extends TextAnalysisRule {
             .severity(Evidence.Severity.CRITICAL)
             .confidence(0.95)
             .matchedValue(tags.size() + " tag char" + (tags.size() == 1 ? "" : "s") + previewView)
-            .explanation("Invisible Unicode tag characters (U+E0000 block) carrying a hidden payload" + previewView)
+            .explanation("Invisible Unicode tag characters (U+E0000 block) carrying a hidden payload")
             .build();
     }
 
@@ -91,7 +91,7 @@ public class SteganographyRule extends TextAnalysisRule {
             .severity(Evidence.Severity.CRITICAL)
             .confidence(0.95)
             .matchedValue("variation-selector run x" + run.size() + " @cp" + first.codePointIndex() + previewView)
-            .explanation("Run of " + run.size() + " variation selectors encoding a hidden byte payload" + previewView)
+            .explanation("Run of variation selectors encoding a hidden byte payload")
             .build();
     }
 

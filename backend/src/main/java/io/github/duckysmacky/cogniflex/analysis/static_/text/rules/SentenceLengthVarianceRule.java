@@ -58,8 +58,7 @@ public class SentenceLengthVarianceRule extends TextAnalysisRule {
             .confidence(medium ? 0.6 : 0.5)
             .matchedValue(String.format("CV %.2f over %d sentences (mean %.1f words)",
                 coefficientOfVariation, lengths.size(), mean))
-            .explanation(String.format("Uniform sentence length (coefficient of variation %.2f across "
-                + "%d sentences) - human writing is usually burstier", coefficientOfVariation, lengths.size()))
+            .explanation("Uniform sentence length - human writing is usually burstier")
             .build());
     }
 }

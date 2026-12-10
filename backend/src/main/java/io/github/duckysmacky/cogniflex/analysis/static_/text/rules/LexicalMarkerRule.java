@@ -73,7 +73,7 @@ public class LexicalMarkerRule extends TextAnalysisRule {
                 .severity(severity)
                 .confidence(markers.get(marker) >= TIER1_WEIGHT ? 0.7 : 0.6)
                 .matchedValue(marker + " (x" + count + ")")
-                .explanation("AI-associated lexical marker \"" + marker + "\" used " + count + " time(s)")
+                .explanation("AI-associated lexical marker")
                 .build());
         }
 
