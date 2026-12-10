@@ -36,6 +36,8 @@ export const en = {
     minTextLengthLabel: 'Minimum text length (chars)',
     minTextLengthPlaceholder: 'e.g. 5000',
     minTextLengthHelper: (min: number, def: number) => `Minimum: ${min}. Default: ${def}`,
+    serverUrlLabel: 'Server address',
+    serverUrlHelper: (def: string, local: string) => `Default: ${def}. Local testing: ${local}`,
     save: 'Save',
   },
   errors: {

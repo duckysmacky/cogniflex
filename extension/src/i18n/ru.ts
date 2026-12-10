@@ -39,6 +39,9 @@ export const ru: Dictionary = {
     minTextLengthPlaceholder: 'Например, 5000',
     minTextLengthHelper: (min, def) =>
       `Введите значение от ${min} символов. По умолчанию - ${def} символов`,
+    serverUrlLabel: 'Адрес сервера',
+    serverUrlHelper: (def: string, local: string) =>
+      `По умолчанию: ${def}. Локальная проверка: ${local}`,
     save: 'Сохранить',
   },
   errors: {
