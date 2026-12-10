@@ -10,6 +10,8 @@ import io.github.duckysmacky.cogniflex.processing.text.SentenceSegmenter;
 import io.github.duckysmacky.cogniflex.processing.text.WordTokenizer;
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
@@ -37,6 +39,31 @@ class TextAnalysisContextBuilderTest {
         assertTrue(context.wordCount() >= 7);
         assertEquals(context.words().size(), context.wordCount());
         assertEquals(context.sentences().size(), context.sentenceCount());
+    }
+
+    @Test
+    void buildTokenizesTheTextOnlyOnce() {
+        String text = "Dr. Smith paid 3.14 dollars... really?Yes! See e.g. the U.S. site\n\n- a list item\n中文句子。另一个句子。";
+        List<String> tokenized = new ArrayList<>();
+        WordTokenizer recording = new WordTokenizer() {
+            @Override
+            public List<String> tokenize(String input, Locale locale) {
+                tokenized.add(input);
+                return super.tokenize(input, locale);
+            }
+        };
+
+        TextAnalysisContext context = new TextAnalysisContextBuilder(
+            new HiddenCharacterScanner(),
+            new SentenceSegmenter(),
+            recording,
+            new ParagraphSplitter(),
+            new MatchTextNormalizer()
+        ).build(textItem(text));
+
+        assertEquals(context.sentences(), tokenized);
+        assertEquals(new WordTokenizer().tokenize(text, Locale.ROOT), context.words());
+        assertEquals(context.wordCount(), context.sentenceWordCounts().stream().mapToInt(Integer::intValue).sum());
     }
 
     @Test
