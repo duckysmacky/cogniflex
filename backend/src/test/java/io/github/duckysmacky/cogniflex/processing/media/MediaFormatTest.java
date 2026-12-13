@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.processing.media;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import org.junit.jupiter.api.Test;
 
 import java.nio.charset.StandardCharsets;
@@ -41,8 +41,8 @@ class MediaFormatTest {
 
     @Test
     void formatsKnowTheirMediaKind() {
-        assertEquals(MediaType.IMAGE, MediaFormat.WEBP.mediaType());
-        assertEquals(MediaType.VIDEO, MediaFormat.AVI.mediaType());
+        assertEquals(ContentType.IMAGE, MediaFormat.WEBP.mediaType());
+        assertEquals(ContentType.VIDEO, MediaFormat.AVI.mediaType());
         assertEquals("image/webp", MediaFormat.WEBP.mimeType());
     }
 

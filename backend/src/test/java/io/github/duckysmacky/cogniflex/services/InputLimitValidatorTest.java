@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.services;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import io.github.duckysmacky.cogniflex.config.InputLimitsProperties;
 import io.github.duckysmacky.cogniflex.exceptions.InputLimitException;
 import io.github.duckysmacky.cogniflex.processing.text.PreprocessedText;
@@ -64,19 +64,19 @@ class InputLimitValidatorTest {
 
         InputLimitException ex = assertThrows(
             InputLimitException.class,
-            () -> validator.validateMediaSize(MediaType.IMAGE, fifty)
+            () -> validator.validateMediaSize(ContentType.IMAGE, fifty)
         );
         assertEquals("FILE_TOO_LARGE", ex.code());
         assertEquals(HttpStatus.CONTENT_TOO_LARGE, ex.status());
 
-        assertDoesNotThrow(() -> validator.validateMediaSize(MediaType.VIDEO, fifty));
+        assertDoesNotThrow(() -> validator.validateMediaSize(ContentType.VIDEO, fifty));
     }
 
     @Test
     void mediaAtExactLimitPasses() {
         MockMultipartFile exact = new MockMultipartFile("file", "f", "image/png", new byte[10]);
 
-        assertDoesNotThrow(() -> validator.validateMediaSize(MediaType.IMAGE, exact));
+        assertDoesNotThrow(() -> validator.validateMediaSize(ContentType.IMAGE, exact));
     }
 
     private PreprocessedText preprocessed(String text) {

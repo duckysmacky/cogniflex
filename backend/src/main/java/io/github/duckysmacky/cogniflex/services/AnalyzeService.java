@@ -8,7 +8,7 @@ import io.github.duckysmacky.cogniflex.analysis.score.FinalScore;
 import io.github.duckysmacky.cogniflex.dto.AnalysisResultResponse;
 import io.github.duckysmacky.cogniflex.dto.CreateTextDetectionRequest;
 import io.github.duckysmacky.cogniflex.dto.EvidenceResponse;
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import io.github.duckysmacky.cogniflex.exceptions.UnsupportedAnalysisException;
 import io.github.duckysmacky.cogniflex.processing.media.MediaInfo;
 import io.github.duckysmacky.cogniflex.processing.media.MediaParser;
@@ -73,7 +73,7 @@ public class AnalyzeService {
         MediaInfo info = mediaTypeResolver.resolve(file);
         mediaContentValidator.validate(info);
         inputLimitValidator.validateMediaSize(info.declaredType(), file);
-        if (info.declaredType() == MediaType.VIDEO) {
+        if (info.declaredType() == ContentType.VIDEO) {
             throw new UnsupportedAnalysisException("Video analysis is not supported yet");
         }
 

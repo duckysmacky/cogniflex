@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.processing.media;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import io.github.duckysmacky.cogniflex.exceptions.MediaParsingException;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpStatus;
@@ -13,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 class MediaParserTest {
     private final MediaParser parser = new MediaParser();
-    private final MediaInfo imageInfo = new MediaInfo(MediaType.IMAGE, MediaFormat.PNG, new Dimensions(4, 3));
+    private final MediaInfo imageInfo = new MediaInfo(ContentType.IMAGE, MediaFormat.PNG, new Dimensions(4, 3));
 
     @Test
     void parseReturnsImageBytesTypeAndMetadata() {
@@ -27,7 +27,7 @@ class MediaParserTest {
 
         ParsedMedia media = parser.parse(file, imageInfo);
 
-        assertEquals(MediaType.IMAGE, media.mediaType());
+        assertEquals(ContentType.IMAGE, media.mediaType());
         assertArrayEquals(bytes, media.bytes());
         assertEquals("sample.PNG", media.filename());
         assertEquals("image/png", media.contentType());
@@ -54,9 +54,9 @@ class MediaParserTest {
             new byte[] {4, 5}
         );
 
-        ParsedMedia media = parser.parse(file, new MediaInfo(MediaType.VIDEO, MediaFormat.MP4, null));
+        ParsedMedia media = parser.parse(file, new MediaInfo(ContentType.VIDEO, MediaFormat.MP4, null));
 
-        assertEquals(MediaType.VIDEO, media.mediaType());
+        assertEquals(ContentType.VIDEO, media.mediaType());
         assertEquals("mp4", media.extension());
         assertNull(media.dimensions());
     }

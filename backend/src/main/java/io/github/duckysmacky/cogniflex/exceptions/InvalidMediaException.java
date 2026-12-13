@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.exceptions;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import org.springframework.http.HttpStatus;
 
 public class InvalidMediaException extends RuntimeException {
@@ -21,7 +21,7 @@ public class InvalidMediaException extends RuntimeException {
         );
     }
 
-    public static InvalidMediaException typeMismatch(MediaType declared, MediaType actual) {
+    public static InvalidMediaException typeMismatch(ContentType declared, ContentType actual) {
         return new InvalidMediaException(
             HttpStatus.UNSUPPORTED_MEDIA_TYPE,
             "MEDIA_TYPE_MISMATCH",

@@ -6,7 +6,6 @@ import io.github.duckysmacky.cogniflex.analysis.AnalysisVerdict;
 import io.github.duckysmacky.cogniflex.analysis.ContentItem;
 import io.github.duckysmacky.cogniflex.analysis.ContentItemFactory;
 import io.github.duckysmacky.cogniflex.analysis.ContentType;
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
 import io.github.duckysmacky.cogniflex.analysis.score.FinalScore;
 import io.github.duckysmacky.cogniflex.config.InputLimitsProperties;
 import io.github.duckysmacky.cogniflex.dto.AnalysisResultResponse;
@@ -110,7 +109,7 @@ class AnalyzeServiceTest {
     @Test
     void contentValidationFailureStopsTheMediaPipeline() {
         MockMultipartFile fake = new MockMultipartFile("file", "photo.png", "image/png", new byte[] {1, 2, 3});
-        MediaInfo info = new MediaInfo(MediaType.IMAGE, null, null);
+        MediaInfo info = new MediaInfo(ContentType.IMAGE, null, null);
         when(mediaTypeResolver.resolve(fake)).thenReturn(info);
         doThrow(InvalidMediaException.unsupportedFormat()).when(mediaContentValidator).validate(info);
 
@@ -143,7 +142,7 @@ class AnalyzeServiceTest {
         MediaInfo info = imageInfo();
         when(mediaTypeResolver.resolve(image)).thenReturn(info);
         when(mediaParser.parse(image, info)).thenReturn(new ParsedMedia(
-            MediaType.IMAGE, bytes, "photo.png", "image/png", bytes.length, "png",
+            ContentType.IMAGE, bytes, "photo.png", "image/png", bytes.length, "png",
             MediaFormat.PNG, new Dimensions(1, 1)
         ));
         when(orchestrator.submit(any(ContentItem.class))).thenReturn(new AnalysisResultSummary(
@@ -159,10 +158,10 @@ class AnalyzeServiceTest {
     }
 
     private MediaInfo imageInfo() {
-        return new MediaInfo(MediaType.IMAGE, MediaFormat.PNG, new Dimensions(1, 1));
+        return new MediaInfo(ContentType.IMAGE, MediaFormat.PNG, new Dimensions(1, 1));
     }
 
     private MediaInfo videoInfo() {
-        return new MediaInfo(MediaType.VIDEO, MediaFormat.MP4, null);
+        return new MediaInfo(ContentType.VIDEO, MediaFormat.MP4, null);
     }
 }

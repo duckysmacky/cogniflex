@@ -1,6 +1,6 @@
 package io.github.duckysmacky.cogniflex.services;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 import io.github.duckysmacky.cogniflex.config.InputLimitsProperties;
 import io.github.duckysmacky.cogniflex.exceptions.InputLimitException;
 import io.github.duckysmacky.cogniflex.exceptions.InvalidMediaException;
@@ -27,7 +27,7 @@ class MediaContentValidatorTest {
     void unrecognisedContentIsRejectedAs415() {
         InvalidMediaException ex = assertThrows(
             InvalidMediaException.class,
-            () -> validator.validate(new MediaInfo(MediaType.IMAGE, null, null))
+            () -> validator.validate(new MediaInfo(ContentType.IMAGE, null, null))
         );
 
         assertEquals("UNSUPPORTED_MEDIA_TYPE", ex.code());
@@ -38,7 +38,7 @@ class MediaContentValidatorTest {
     void contentTypeThatContradictsTheBytesIsRejectedAs415() {
         InvalidMediaException ex = assertThrows(
             InvalidMediaException.class,
-            () -> validator.validate(new MediaInfo(MediaType.VIDEO, MediaFormat.PNG, new Dimensions(1, 1)))
+            () -> validator.validate(new MediaInfo(ContentType.VIDEO, MediaFormat.PNG, new Dimensions(1, 1)))
         );
 
         assertEquals("MEDIA_TYPE_MISMATCH", ex.code());
@@ -49,7 +49,7 @@ class MediaContentValidatorTest {
     void imageWithUnreadableHeaderIsRejectedAs400() {
         InvalidMediaException ex = assertThrows(
             InvalidMediaException.class,
-            () -> validator.validate(new MediaInfo(MediaType.IMAGE, MediaFormat.PNG, null))
+            () -> validator.validate(new MediaInfo(ContentType.IMAGE, MediaFormat.PNG, null))
         );
 
         assertEquals("INVALID_IMAGE", ex.code());
@@ -60,7 +60,7 @@ class MediaContentValidatorTest {
     void imageOverThePixelLimitIsRejectedAs413() {
         InputLimitException ex = assertThrows(
             InputLimitException.class,
-            () -> validator.validate(new MediaInfo(MediaType.IMAGE, MediaFormat.PNG, new Dimensions(101, 1)))
+            () -> validator.validate(new MediaInfo(ContentType.IMAGE, MediaFormat.PNG, new Dimensions(101, 1)))
         );
 
         assertEquals("IMAGE_TOO_LARGE", ex.code());
@@ -71,19 +71,19 @@ class MediaContentValidatorTest {
     void pixelCountDoesNotOverflowInt() {
         assertThrows(
             InputLimitException.class,
-            () -> validator.validate(new MediaInfo(MediaType.IMAGE, MediaFormat.PNG, new Dimensions(100_000, 100_000)))
+            () -> validator.validate(new MediaInfo(ContentType.IMAGE, MediaFormat.PNG, new Dimensions(100_000, 100_000)))
         );
     }
 
     @Test
     void imageExactlyAtThePixelLimitPasses() {
         assertDoesNotThrow(
-            () -> validator.validate(new MediaInfo(MediaType.IMAGE, MediaFormat.WEBP, new Dimensions(10, 10)))
+            () -> validator.validate(new MediaInfo(ContentType.IMAGE, MediaFormat.WEBP, new Dimensions(10, 10)))
         );
     }
 
     @Test
     void videoSkipsThePixelCheck() {
-        assertDoesNotThrow(() -> validator.validate(new MediaInfo(MediaType.VIDEO, MediaFormat.MP4, null)));
+        assertDoesNotThrow(() -> validator.validate(new MediaInfo(ContentType.VIDEO, MediaFormat.MP4, null)));
     }
 }

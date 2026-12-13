@@ -1,9 +1,9 @@
 package io.github.duckysmacky.cogniflex.processing.media;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 
 public record ParsedMedia(
-    MediaType mediaType,
+    ContentType mediaType,
     byte[] bytes,
     String filename,
     String contentType,

@@ -1,19 +1,19 @@
 package io.github.duckysmacky.cogniflex.processing.media;
 
-import io.github.duckysmacky.cogniflex.analysis.MediaType;
+import io.github.duckysmacky.cogniflex.analysis.ContentType;
 
 import java.nio.charset.StandardCharsets;
 
 /** File format identified from the first bytes of an upload, independent of the client-declared Content-Type. */
 public enum MediaFormat {
-    PNG(MediaType.IMAGE, "image/png"),
-    JPEG(MediaType.IMAGE, "image/jpeg"),
-    GIF(MediaType.IMAGE, "image/gif"),
-    BMP(MediaType.IMAGE, "image/bmp"),
-    WEBP(MediaType.IMAGE, "image/webp"),
-    MP4(MediaType.VIDEO, "video/mp4"),
-    WEBM(MediaType.VIDEO, "video/webm"),
-    AVI(MediaType.VIDEO, "video/x-msvideo");
+    PNG(ContentType.IMAGE, "image/png"),
+    JPEG(ContentType.IMAGE, "image/jpeg"),
+    GIF(ContentType.IMAGE, "image/gif"),
+    BMP(ContentType.IMAGE, "image/bmp"),
+    WEBP(ContentType.IMAGE, "image/webp"),
+    MP4(ContentType.VIDEO, "video/mp4"),
+    WEBM(ContentType.VIDEO, "video/webm"),
+    AVI(ContentType.VIDEO, "video/x-msvideo");
 
     /** Enough bytes to recognise every supported signature. */
     public static final int SIGNATURE_LENGTH = 16;
@@ -22,15 +22,15 @@ public enum MediaFormat {
     private static final byte[] JPEG_MAGIC = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
     private static final byte[] EBML_MAGIC = {0x1A, 0x45, (byte) 0xDF, (byte) 0xA3};
 
-    private final MediaType mediaType;
+    private final ContentType mediaType;
     private final String mimeType;
 
-    MediaFormat(MediaType mediaType, String mimeType) {
+    MediaFormat(ContentType mediaType, String mimeType) {
         this.mediaType = mediaType;
         this.mimeType = mimeType;
     }
 
-    public MediaType mediaType() {
+    public ContentType mediaType() {
         return mediaType;
     }
 
