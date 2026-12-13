@@ -66,8 +66,7 @@ public class EmojiDecorationRule extends TextAnalysisRule {
             .severity(severity)
             .confidence(decorated >= MEDIUM_THRESHOLD ? 0.55 : 0.45)
             .matchedValue(decorated + " emoji-decorated heading(s)/bullet(s), e.g. \"" + sample + "\"")
-            .explanation(decorated + " heading/bullet line(s) prefixed with a topical emoji — a "
-                + "marketing-flavoured AI formatting tell")
+            .explanation("Headings/bullets prefixed with a topical emoji - a marketing-flavoured AI formatting tell")
             .build());
     }
 

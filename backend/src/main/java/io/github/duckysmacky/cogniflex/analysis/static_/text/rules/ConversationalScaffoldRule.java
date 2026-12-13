@@ -59,7 +59,7 @@ public class ConversationalScaffoldRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.CRITICAL)
                 .confidence(0.7)
                 .matchedValue(hit)
-                .explanation("Conversational assistant scaffold: \"" + hit + "\"")
+                .explanation("Conversational assistant scaffold")
                 .build());
         }
         return evidence;

@@ -55,9 +55,7 @@ public class EmDashDensityRule extends TextAnalysisRule {
             .confidence(confidence)
             .matchedValue(emDashes + " em-dashes / " + context.sentenceCount() + " sentences"
                 + " (density " + String.format("%.2f", density) + ", " + unspaced + " unspaced)")
-            .explanation("Em-dash density of " + String.format("%.2f", density) + " per sentence ("
-                + emDashes + " across " + context.sentenceCount() + " sentences, " + unspaced
-                + " in the unspaced word—word form models favor)")
+            .explanation("High em-dash density per sentence; models favor the unspaced word—word form")
             .build());
     }
 

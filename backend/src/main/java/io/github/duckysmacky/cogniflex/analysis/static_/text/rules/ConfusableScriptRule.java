@@ -73,8 +73,7 @@ public class ConfusableScriptRule extends TextAnalysisRule {
             .severity(severity)
             .confidence(0.6)
             .matchedValue(mixedWords + " mixed-script word(s), e.g. \"" + sample + "\"")
-            .explanation(mixedWords + " word(s) mix Latin with Cyrillic/Greek lookalike letters, e.g. \""
-                + sample + "\" — a homoglyph anomaly")
+            .explanation("Words mix Latin with Cyrillic/Greek lookalike letters - a homoglyph anomaly")
             .build());
     }
 

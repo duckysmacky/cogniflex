@@ -70,9 +70,7 @@ public class ZeroWidthCharacterRule extends TextAnalysisRule {
                     .severity(Evidence.Severity.HIGH)
                     .confidence(0.85)
                     .matchedValue(first.notation() + " x" + run.size() + " @cp" + first.codePointIndex())
-                    .explanation("Contiguous run of " + run.size()
-                        + " invisible characters starting at code point " + first.codePointIndex()
-                        + " - consistent with an encoded payload")
+                    .explanation("Contiguous run of invisible characters - consistent with an encoded payload")
                     .build());
             }
         }
@@ -89,8 +87,7 @@ public class ZeroWidthCharacterRule extends TextAnalysisRule {
                     .severity(Evidence.Severity.HIGH)
                     .confidence(0.8)
                     .matchedValue(count + " invisible chars, period " + period)
-                    .explanation("Regularly spaced invisible characters (period " + period
-                        + " code points) - consistent with an encoded payload")
+                    .explanation("Regularly spaced invisible characters - consistent with an encoded payload")
                     .build());
             } else if (count >= COUNT_THRESHOLD
                 || (context.characterCount() >= MIN_LENGTH_FOR_DENSITY && density >= DENSITY_THRESHOLD)) {
@@ -98,16 +95,14 @@ public class ZeroWidthCharacterRule extends TextAnalysisRule {
                     .severity(Evidence.Severity.MEDIUM)
                     .confidence(0.6)
                     .matchedValue(count + " invisible chars (" + formatPercent(density) + ")")
-                    .explanation("Elevated invisible-character density (" + count + " occurrences, "
-                        + formatPercent(density) + " of the text)")
+                    .explanation("Elevated invisible-character density")
                     .build());
             } else {
                 evidence.add(evidence()
                     .severity(Evidence.Severity.LOW)
                     .confidence(0.4)
                     .matchedValue(count + " invisible char" + (count == 1 ? "" : "s"))
-                    .explanation(count + " stray invisible character" + (count == 1 ? "" : "s")
-                        + " - often an editor or CMS artifact")
+                    .explanation("Stray invisible characters - often an editor or CMS artifact")
                     .build());
             }
         }

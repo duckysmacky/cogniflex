@@ -49,8 +49,7 @@ public class HedgingDensityRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.MEDIUM)
                 .confidence(0.5)
                 .matchedValue(otherHand + "x \"on the other hand\"")
-                .explanation("Reflexive both-sides framing (\"on the other hand\" used " + otherHand
-                    + " time(s))")
+                .explanation("Reflexive both-sides framing")
                 .build());
         }
 
@@ -76,8 +75,7 @@ public class HedgingDensityRule extends TextAnalysisRule {
             .severity(severity)
             .confidence(confidence)
             .matchedValue(hedges + " hedge terms (" + String.format("%.1f", per1000) + "/1000 words)")
-            .explanation("Elevated hedging density (" + hedges + " hedge terms, "
-                + String.format("%.1f", per1000) + " per 1000 words)")
+            .explanation("Elevated hedging density")
             .build();
     }
 

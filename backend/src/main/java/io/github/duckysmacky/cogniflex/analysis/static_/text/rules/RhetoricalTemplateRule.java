@@ -39,10 +39,10 @@ public class RhetoricalTemplateRule extends TextAnalysisRule {
         ), Evidence.Severity.MEDIUM, 0.5, "\"whether you're a … or a …,\""),
         new Template(Pattern.compile(
             "\\bin a world where\\b"
-        ), Evidence.Severity.MEDIUM, 0.5, "\"in a world where …\""),
+        ), Evidence.Severity.MEDIUM, 0.5, "scene-setting opener"),
         new Template(Pattern.compile(
             "\\bin the realm of\\b"
-        ), Evidence.Severity.MEDIUM, 0.5, "\"in the realm of …\""),
+        ), Evidence.Severity.MEDIUM, 0.5, "grandiose domain opener"),
         new Template(Pattern.compile(
             "\\bfrom [^,.\\n]{1,30} to [^,.\\n]{1,30},"
         ), Evidence.Severity.LOW, 0.4, "\"from X to Y,\" enumeration"),
@@ -75,7 +75,7 @@ public class RhetoricalTemplateRule extends TextAnalysisRule {
                     .severity(template.severity())
                     .confidence(template.confidence())
                     .matchedValue(hit)
-                    .explanation("Rhetorical template - " + template.label() + ": \"" + hit + "\"")
+                    .explanation("Rhetorical template - " + template.label())
                     .build());
             }
         }

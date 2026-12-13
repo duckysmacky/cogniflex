@@ -44,8 +44,7 @@ public class SmartTypographyConsistencyRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.MEDIUM)
                 .confidence(0.5)
                 .matchedValue(curlyApostrophes + " curly / 0 straight apostrophes")
-                .explanation("All " + curlyApostrophes + " apostrophes are typographic (’) with no "
-                    + "straight apostrophes — consistent with generated output")
+                .explanation("Only typographic apostrophes (’), no straight ones - consistent with generated output")
                 .build());
         }
 
@@ -56,8 +55,7 @@ public class SmartTypographyConsistencyRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.MEDIUM)
                 .confidence(0.5)
                 .matchedValue(curlyQuotes + " curly / 0 straight double quotes")
-                .explanation("All " + curlyQuotes + " double quotes are typographic (“ ”) with no "
-                    + "straight quotes — consistent with generated output")
+                .explanation("Only typographic double quotes (“ ”), no straight ones - consistent with generated output")
                 .build());
         }
 
@@ -68,8 +66,7 @@ public class SmartTypographyConsistencyRule extends TextAnalysisRule {
                 .severity(ellipsisChars >= MEDIUM_ELLIPSIS ? Evidence.Severity.MEDIUM : Evidence.Severity.LOW)
                 .confidence(0.4)
                 .matchedValue(ellipsisChars + " ellipsis character(s), 0 literal \"...\"")
-                .explanation("Uses the ellipsis character (…) rather than \"...\" (" + ellipsisChars
-                    + " occurrence(s))")
+                .explanation("Uses the ellipsis character (…) rather than \"...\"")
                 .build());
         }
 

@@ -49,7 +49,7 @@ public class FabricatedCitationRule extends TextAnalysisRule {
                     .severity(Evidence.Severity.MEDIUM)
                     .confidence(0.7)
                     .matchedValue(isbn.group().strip())
-                    .explanation("ISBN with an invalid checksum/length: \"" + isbn.group().strip() + "\"")
+                    .explanation("ISBN with an invalid checksum/length")
                     .build());
             }
         }
@@ -62,7 +62,7 @@ public class FabricatedCitationRule extends TextAnalysisRule {
                     .severity(Evidence.Severity.MEDIUM)
                     .confidence(0.6)
                     .matchedValue(arxiv.group().strip())
-                    .explanation("Malformed arXiv identifier (impossible month): \"" + arxiv.group().strip() + "\"")
+                    .explanation("Malformed arXiv identifier (impossible month)")
                     .build());
             }
         }
@@ -73,8 +73,7 @@ public class FabricatedCitationRule extends TextAnalysisRule {
                 .severity(Evidence.Severity.LOW)
                 .confidence(0.4)
                 .matchedValue(citations + " author-year citations, no URL/DOI")
-                .explanation("Cluster of " + citations + " inline author-year citations with no resolvable "
-                    + "target (no URL or DOI present)")
+                .explanation("Cluster of inline author-year citations with no resolvable target (no URL or DOI present)")
                 .build());
         }
 
