@@ -6,6 +6,8 @@ import { Controller, type SubmitHandler } from 'react-hook-form';
 import {
   MIN_TEXT_LENGTH_DEFAULT,
   MIN_TEXT_LENGTH_MIN,
+  SERVER_URL_DEFAULT,
+  SERVER_URL_LOCAL,
   useSettingsForm,
   type SettingsFormSchema,
 } from './form';
@@ -22,10 +24,12 @@ export const SettingsSection = () => {
   const setMinTextLength = useSettingsStore((state) => state.setMinTextLength);
   const language = useSettingsStore((state) => state.language);
   const setLanguage = useSettingsStore((state) => state.setLanguage);
+  const setServerUrl = useSettingsStore((state) => state.setServerUrl);
 
-  const onSubmit: SubmitHandler<SettingsFormSchema> = async ({ minTextLength }) => {
+  const onSubmit: SubmitHandler<SettingsFormSchema> = async ({ minTextLength, serverUrl }) => {
     setMinTextLength(minTextLength);
-    reset({ minTextLength });
+    setServerUrl(serverUrl);
+    reset({ minTextLength, serverUrl });
   };
 
   return (
@@ -68,6 +72,33 @@ export const SettingsSection = () => {
                 MIN_TEXT_LENGTH_MIN,
                 MIN_TEXT_LENGTH_DEFAULT,
               )}
+              endAdornment={
+                isDirty
+                  ? () => (
+                      <IconReload
+                        onClick={() => resetField(field.name)}
+                        role="button"
+                        size={16}
+                        className="text-gray cursor-pointer"
+                      />
+                    )
+                  : undefined
+              }
+              isError={!!error}
+            />
+          )}
+        />
+
+        <Controller
+          name="serverUrl"
+          control={control}
+          render={({ field, fieldState: { error, isDirty } }) => (
+            <Input
+              {...field}
+              type="url"
+              placeholder={SERVER_URL_DEFAULT}
+              label={t.settings.serverUrlLabel}
+              helperText={t.settings.serverUrlHelper(SERVER_URL_DEFAULT, SERVER_URL_LOCAL)}
               endAdornment={
                 isDirty
                   ? () => (

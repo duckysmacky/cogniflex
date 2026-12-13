@@ -1,9 +1,14 @@
 import { getT } from '@/i18n';
+import { useSettingsStore } from '@/stores';
 import axios, { AxiosError } from 'axios';
 
-export const apiInstance = axios.create({
-  // TODO: полумать, почему не берется из енв в итоговой сборке, пока оставить фолбек
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'https://cogniflex.nikdor.xyz',
+export const apiInstance = axios.create();
+
+apiInstance.interceptors.request.use(async (config) => {
+  // the service worker's store does not follow changes made in the popup, so re-read it
+  await useSettingsStore.persist.rehydrate();
+  config.baseURL = useSettingsStore.getState().serverUrl;
+  return config;
 });
 
 apiInstance.interceptors.response.use(
