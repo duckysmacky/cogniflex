@@ -93,3 +93,10 @@ protobuf {
 tasks.named('test') {
 	useJUnitPlatform()
 }
+
+// Used by the Docker build to download dependencies in a separate, cacheable layer
+tasks.register('resolveDependencies') {
+	doLast {
+		[configurations.compileClasspath, configurations.runtimeClasspath].each { it.resolve() }
+	}
+}
