@@ -50,11 +50,12 @@ public class TextAnalysisContextBuilder implements AnalysisContextBuilder<TextAn
         String matchText = matchTextNormalizer.normalize(text);
         TextLayout layout = paragraphSplitter.split(text);
         List<String> sentences = sentenceSegmenter.segment(text, language);
-        List<String> words = wordTokenizer.tokenize(text, language);
-        List<HiddenCharacter> hiddenCharacters = hiddenCharacterScanner.scan(text);
-        List<Integer> sentenceWordCounts = sentences.stream()
-            .map(sentence -> wordTokenizer.tokenize(sentence, language).size())
+        List<List<String>> sentenceWords = sentences.stream()
+            .map(sentence -> wordTokenizer.tokenize(sentence, language))
             .toList();
+        List<String> words = sentenceWords.stream().flatMap(List::stream).toList();
+        List<HiddenCharacter> hiddenCharacters = hiddenCharacterScanner.scan(text);
+        List<Integer> sentenceWordCounts = sentenceWords.stream().map(List::size).toList();
 
         return new TextAnalysisContext(
             item,
