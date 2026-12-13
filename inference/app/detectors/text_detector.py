@@ -37,7 +37,7 @@ class TextDetector:
 
         from safetensors.torch import load_file
         state_dict = load_file(model_weights_path)
-        self.model.load_state_dict(state_dict, strict=False)
+        self.model.load_state_dict(state_dict)
         self.model.to(self.device)
         self.model.eval()
 
