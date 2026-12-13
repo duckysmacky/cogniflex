@@ -7,7 +7,7 @@ import io.github.duckysmacky.cogniflex.analysis.static_.StaticAnalysisResult;
 import io.github.duckysmacky.cogniflex.analysis.static_.StaticScoreCalculator;
 import io.github.duckysmacky.cogniflex.analysis.static_.config.StaticAnalysisConfig;
 import io.github.duckysmacky.cogniflex.analysis.static_.text.rules.DirectAiLeakageRule;
-import io.github.duckysmacky.cogniflex.analysis.static_.text.rules.PerplexityRule;
+import io.github.duckysmacky.cogniflex.analysis.static_.text.rules.TextWatermarkRule;
 import io.github.duckysmacky.cogniflex.processing.text.HiddenCharacterScanner;
 import io.github.duckysmacky.cogniflex.processing.text.MatchTextNormalizer;
 import io.github.duckysmacky.cogniflex.processing.text.ParagraphSplitter;
@@ -54,7 +54,7 @@ class TextStaticAnalyzerConfigTest {
 
     @Test
     void skipsDisabledRules() {
-        PerplexityRule rule = new PerplexityRule(config);
+        TextWatermarkRule rule = new TextWatermarkRule(config);
         TextStaticAnalyzer analyzer = new TextStaticAnalyzer(
             contextBuilder,
             scoreCalculator,
