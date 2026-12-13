@@ -2,11 +2,10 @@ import { ApiProxyKey, apiProxyRequest } from '@/api';
 import { AnalyzeVerdict } from '@/entities/analyze';
 import { MIN_TEXT_LENGTH_DEFAULT } from '@/sections';
 import type { AbstractObject, Nullable } from '@/types';
+import { findTextBlock, isTextBlock, toMarkdown } from '@/utils';
 import { autoUpdate, computePosition, flip, offset, shift } from '@floating-ui/dom';
 
 type Settings = { detectEnabled: boolean; minTextLength: number };
-
-const SKIP_TAGS = ['script', 'style', 'noscript', 'iframe', 'svg', 'canvas'];
 
 const ANALYZE_DELAY_MS = 1000;
 
@@ -191,13 +190,8 @@ async function getSettings(): Promise<Settings> {
 }
 
 function isTextCandidate(element: Element, minTextLength: number) {
-  const tag = element.tagName.toLowerCase();
-  return (
-    !SKIP_TAGS.includes(tag) &&
-    element.children.length === 0 &&
-    element.textContent &&
-    element.textContent.trim().length > minTextLength
-  );
+  // length first: it is much cheaper than walking the element's children
+  return (element.textContent?.trim().length ?? 0) > minTextLength && isTextBlock(element);
 }
 
 function isMediaCandidate(element: Element) {
@@ -263,7 +257,11 @@ function markCandidate(element: HTMLElement) {
           }
         });
       } else {
-        await apiProxyRequest(ApiProxyKey.ANALYZE_TEXT, text, (response) => {
+        const markdown = toMarkdown(element);
+        // textContent also counts hidden and non-prose content, so check again
+        if (markdown.length <= currentMinTextLength) return;
+
+        await apiProxyRequest(ApiProxyKey.ANALYZE_TEXT, markdown, (response) => {
           if (response.success) {
             const { confidence, verdict } = response.data.data;
             analyzedElements.set(element, { confidence, verdict, text: cacheKey });
@@ -381,6 +379,14 @@ const mutationObserver = new MutationObserver((mutations) => {
   if (!intersectionObserver) return;
 
   for (const mutation of mutations) {
+    // content added inside a text block (e.g. streamed in) belongs to that block
+    if (mutation.target instanceof Element) {
+      const block = findTextBlock(mutation.target);
+      if (isTextCandidate(block, currentMinTextLength)) {
+        intersectionObserver.observe(block);
+      }
+    }
+
     mutation.addedNodes.forEach((node) => {
       if (!(node instanceof Element)) return;
       observeNodeCandidates(node, currentMinTextLength);
