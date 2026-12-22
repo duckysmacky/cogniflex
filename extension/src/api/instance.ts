@@ -16,7 +16,8 @@ apiInstance.interceptors.response.use(
   (error) => {
     if (error instanceof AxiosError) {
       const t = getT();
-      const message = (error.status && t.errors[error.status]) || t.analyze.failed;
+      const message =
+        (error.status && t.errors[error.status as keyof typeof t.errors]) || t.analyze.failed;
 
       throw new AxiosError(message, error.code, error.config, error.request, error.response);
     }

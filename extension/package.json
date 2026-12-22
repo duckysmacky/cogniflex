@@ -11,7 +11,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ts:check": "tsc"
+    "ts:check": "tsc -b --noEmit"
   },
   "dependencies": {
     "@floating-ui/dom": "^1.7.6",

@@ -1,51 +1,46 @@
-# Inference-сервис
+# Cogniflex inference service
 
-Сервис инференса для Cogniflex.
+Runs the Cogniflex detection models. The [backend](../backend/README.md) sends it text and images over gRPC and gets back a class (`human` or `ai`) with a confidence score. Written in Python with PyTorch, runs on CPU.
 
-## Структура
+## Models
 
-- `src/cogniflex_inference/` - пакет с runtime-кодом сервиса.
-- `src/cogniflex_inference/detectors/` - обертки над моделями, которые используются gRPC-обработчиками.
-- `src/cogniflex_inference/preprocessing.py` - вспомогательные функции runtime-предобработки.
-- `scripts/` - служебные скрипты: загрузка моделей и ручные gRPC-клиенты.
-- `weights/` - локальные файлы моделей для runtime, не коммитятся: `text/` - веса текстовой модели с конфигом
-  и токенизатором `roberta-base`, `image/` - веса моделей изображений.
-- `config.yaml` - конфигурация сервиса, включая относительные пути к весам.
-- `generated/` - сгенерированный Python-код gRPC, не коммитится.
+| Content | Model | Hugging Face |
+|---|---|---|
+| Text | RoBERTa with a custom classification head, reads the first 512 tokens | [cogniflex/text-detector](https://huggingface.co/cogniflex/text-detector) |
+| Images | Two ResNet-18 models: one for pictures with a face, one for everything else | [cogniflex/image-detector](https://huggingface.co/cogniflex/image-detector) |
 
-Сервис использует protobuf-контракты из корневой директории `proto/`.
-Он не должен импортировать код из `model/training`, потому что эта часть
-предназначена для исследований и обучения моделей.
+Video requests are answered with an `UNIMPLEMENTED` error.
 
-## Запуск
-
-Нужны [uv](https://docs.astral.sh/uv/) и [just](https://just.systems/). Python нужной
-версии (`.python-version`) uv скачает сам.
+## Run
 
 ```bash
-just sync                    # установить зависимости в .venv
-just proto                   # сгенерировать gRPC-код в generated/ (сервер делает это и сам)
-just run                     # запустить gRPC-сервер на :50051
-just test-text "some text"   # отправить текст запущенному серверу
-just test-photo path/to.jpg  # отправить изображение
-just docker                  # собрать и запустить сервис в Docker
-just                         # список всех команд
+cd inference
+just sync                    # install dependencies
+just download-models         # download the models into weights/, about 330 MB
+just run                     # start the server on port 50051
 ```
 
-Перед первым запуском (локально или в Docker) скачайте модели, иначе сервер не стартует:
+In another terminal, send something to it:
 
 ```bash
-just download-models
+just test-text "some text"
+just test-photo path/to/image.jpg
 ```
 
-Скрипту нужен только `uv`, зависимости он установит сам. Файлы берутся из Hugging Face репозиториев
-[cogniflex/text-detector](https://huggingface.co/cogniflex/text-detector) и
-[cogniflex/image-detector](https://huggingface.co/cogniflex/image-detector). Чтобы обновить модель, загрузите её в
-свой репозиторий и поменяйте `revision` в `weights/models.json`.
+Run `just` to see all commands. `just docker` starts the service in Docker, where it is reachable only by the backend and not from your machine.
 
-Зависимости описаны в `pyproject.toml` и зафиксированы в `uv.lock`:
+If the server crashes on images with an OpenCL or ROCm error, turn off GPU use in OpenCV: `OPENCV_OPENCL_RUNTIME=disabled just run`.
 
-```bash
-uv add <package>    # добавить зависимость
-just upgrade        # обновить все зависимости в uv.lock
-```
+## Configuration
+
+- `GRPC_HOST` and `GRPC_PORT` in the root `.env` - address to listen on, `[::]:50051` by default
+- [`config.yaml`](config.yaml) - model paths, message size limit, number of threads and parallel requests
+
+## Updating a model
+
+Model files are not stored in Git. [`weights/models.json`](weights/models.json) lists the Hugging Face repositories and the exact revision of each, so every install gets the same files.
+
+1. Upload the new files to the model repository
+2. Put the new commit hash into `revision` in `weights/models.json`
+3. Run `just download-models` and restart the service
+

@@ -10,7 +10,7 @@
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "ts:check": "tsc",
+    "ts:check": "tsc -b --noEmit",
     "preview": "vite preview"
   },
   "dependencies": {
