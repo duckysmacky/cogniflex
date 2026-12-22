@@ -1,6 +1,6 @@
 """Closed-loop load benchmark against a running inference server.
 
-Usage: uv run tests/bench_latency.py [--image path.jpg] [--duration 10] [--out result.json]
+Usage: uv run scripts/bench_latency.py [--image path.jpg] [--duration 10] [--out result.json]
 
 Each scenario starts N client threads per request kind; every client sends
 requests back to back for --duration seconds. Prints p50/p95 latency per kind

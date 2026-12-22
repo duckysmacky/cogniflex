@@ -16,6 +16,7 @@ RUN uv sync --locked --no-dev --no-install-project
 ENV HF_HUB_OFFLINE=1
 
 COPY inference/ .
+RUN uv sync --locked --no-dev
 COPY proto ../proto
 
 RUN mkdir -p generated && \
@@ -25,4 +26,4 @@ RUN mkdir -p generated && \
     --grpc_python_out=./generated \
     ../proto/cogniflex/inference/*.proto
 
-CMD ["python", "main.py"]
+CMD ["python", "-m", "cogniflex_inference"]

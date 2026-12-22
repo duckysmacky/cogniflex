@@ -4,10 +4,10 @@
 
 ## Структура
 
-- `app/` - runtime-код сервиса.
-- `app/detectors/` - обертки над моделями, которые используются gRPC-обработчиками.
-- `app/inference/` - вспомогательные функции runtime-предобработки.
-- `scripts/` - служебные скрипты, например загрузка моделей.
+- `src/cogniflex_inference/` - пакет с runtime-кодом сервиса.
+- `src/cogniflex_inference/detectors/` - обертки над моделями, которые используются gRPC-обработчиками.
+- `src/cogniflex_inference/preprocessing.py` - вспомогательные функции runtime-предобработки.
+- `scripts/` - служебные скрипты: загрузка моделей и ручные gRPC-клиенты.
 - `weights/` - локальные файлы моделей для runtime, не коммитятся: `text/` - веса текстовой модели с конфигом
   и токенизатором `roberta-base`, `image/` - веса моделей изображений.
 - `config.yaml` - конфигурация сервиса, включая относительные пути к весам.
@@ -24,7 +24,7 @@
 
 ```bash
 just sync                    # установить зависимости в .venv
-just proto                   # сгенерировать gRPC-код в generated/ (main.py делает это и сам)
+just proto                   # сгенерировать gRPC-код в generated/ (сервер делает это и сам)
 just run                     # запустить gRPC-сервер на :50051
 just test-text "some text"   # отправить текст запущенному серверу
 just test-photo path/to.jpg  # отправить изображение

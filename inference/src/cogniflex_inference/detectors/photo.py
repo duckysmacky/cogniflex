@@ -7,7 +7,7 @@ import torch.nn as nn
 from PIL import Image
 from torchvision import models
 
-from app.inference.image_preprocessing import IMAGE_TRANSFORM_VAL
+from cogniflex_inference.preprocessing import IMAGE_TRANSFORM_VAL
 
 
 class MultitypePictureDetector:

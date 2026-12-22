@@ -10,9 +10,9 @@ import grpc
 import torch
 from cogniflex.inference import analyzer_pb2_grpc
 
-from app.config import load_settings
-from app.detectors.photo_detector import MultitypePictureDetector
-from app.grpc_service import AnalyzerServicer
+from cogniflex_inference.config import load_settings
+from cogniflex_inference.detectors.photo import MultitypePictureDetector
+from cogniflex_inference.grpc_service import AnalyzerServicer
 
 
 def serve(service_root: Path, project_root: Path) -> None:
@@ -96,7 +96,7 @@ def _load_photo_model(settings):
 
 
 def _load_text_model(settings):
-    from app.detectors.text_detector import TextDetector
+    from cogniflex_inference.detectors.text import TextDetector
     
     text_config = settings.text_model
     logging.info("Loading text detection model (RoBERTa)...")

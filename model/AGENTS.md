@@ -45,7 +45,7 @@ New experiments get their own clearly named subpackage or notebook; do not creat
 - Report results with the exact dataset split, metrics and seed so experiments are reproducible.
 - `inference/` must never import from `model/`. To ship a model:
   1. export weights (`.safetensors` preferred over pickled `.pth`) to `artifacts/`,
-  2. port the minimal typed inference/preprocessing code into `inference/app/detectors/`,
+  2. port the minimal typed inference/preprocessing code into `inference/src/cogniflex_inference/detectors/`,
   3. document the weights in `inference/README.md` and the path in `inference/config.yaml`,
   4. keep preprocessing identical between training and inference and note it in the PR.
 - The production runtime is CPU-only; mention CPU latency and model size when proposing a model.

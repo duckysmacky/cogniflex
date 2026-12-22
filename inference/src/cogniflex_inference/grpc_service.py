@@ -7,8 +7,8 @@ import grpc
 from cogniflex.inference import analyzer_pb2, analyzer_pb2_grpc
 
 if TYPE_CHECKING:
-    from app.detectors.photo_detector import MultitypePictureDetector
-    from app.detectors.text_detector import TextDetector
+    from cogniflex_inference.detectors.photo import MultitypePictureDetector
+    from cogniflex_inference.detectors.text import TextDetector
 
 VIDEO_UNSUPPORTED_DETAILS = "Video analysis is not supported yet"
 

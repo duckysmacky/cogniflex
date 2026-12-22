@@ -52,7 +52,7 @@ def test_video(video_path):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python test_video_client.py <path_to_video>")
+        print("Usage: uv run scripts/send_video.py <path_to_video>")
         sys.exit(1)
     
     load_env_file(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))

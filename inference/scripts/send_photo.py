@@ -40,7 +40,7 @@ def test_photo(image_path):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python test_photo_client.py <path_to_image>")
+        print("Usage: uv run scripts/send_photo.py <path_to_image>")
         sys.exit(1)
     
     load_env_file(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))

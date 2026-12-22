@@ -33,7 +33,7 @@ def test_text(text):
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
-        print("Usage: python test_text_client.py \"your text here\"")
+        print("Usage: uv run scripts/send_text.py \"your text here\"")
         sys.exit(1)
     
     load_env_file(os.path.join(os.path.dirname(__file__), "..", "..", ".env"))

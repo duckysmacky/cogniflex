@@ -4,7 +4,7 @@ Python gRPC service that serves the ML models to the backend. Read the root `AGE
 
 ## Stack
 
-- Python **3.12** (`.python-version`), managed by **uv** (`pyproject.toml` + `uv.lock`, `package = false`)
+- Python **3.12** (`.python-version`), managed by **uv** (`pyproject.toml` + `uv.lock`, `uv_build` backend)
 - **just** as the task runner (`justfile`)
 - `grpcio` / `grpcio-tools`, `protobuf`; stubs generated from `../proto` into `generated/` (gitignored)
 - PyTorch + torchvision from the **CPU-only** index (`pytorch-cpu` in `pyproject.toml`), Hugging Face
@@ -18,7 +18,7 @@ Python gRPC service that serves the ML models to the backend. Read the root `AGE
 cd inference
 just sync                       # uv sync -> .venv
 just download-models            # fetch model files into weights/
-just proto                      # generate gRPC stubs (main.py also does this if stale)
+just proto                      # generate gRPC stubs (the server also does this if stale)
 just run                        # gRPC server on $GRPC_HOST:$GRPC_PORT (default [::]:50051)
 just test-text "some text"      # manual client against a running server
 just test-photo path/to.jpg
@@ -34,15 +34,20 @@ just                            # list all recipes
 
 ## Layout
 
-- `main.py` - entry point: path setup, proto generation, then `app.server.serve`
-- `app/config.py` - frozen dataclass settings from `config.yaml` + env
-- `app/proto.py` - stub generation when `generated/` is missing or stale
-- `app/server.py` - gRPC server setup and model preloading
-- `app/grpc_service.py` - `AnalyzerServicer`, one method per RPC in `analyzer.proto`
-- `app/detectors/` - model wrappers (`*_detector.py`), stubs in `mocks.py` (video is a stub)
-- `app/inference/` - runtime preprocessing helpers
+The service is the `cogniflex_inference` package in `src/`, installed into `.venv` in editable mode.
+
+- `__main__.py` - entry point: proto generation, then `server.serve`
+- `config.py` - frozen dataclass settings from `config.yaml` + env
+- `proto.py` - stub generation when `generated/` is missing or stale
+- `server.py` - gRPC server setup and model preloading
+- `grpc_service.py` - `AnalyzerServicer`, one method per RPC in `analyzer.proto`
+- `detectors/` - model wrappers (`text.py`, `photo.py`); video is not implemented
+- `preprocessing.py` - runtime preprocessing helpers
+
+Outside the package:
+
 - `scripts/download_models.py` - fetches the models listed in `weights/models.json`
-- `tests/` - manual gRPC client scripts (`test_*_client.py`), they need a running server
+- `scripts/send_*.py`, `scripts/bench_latency.py` - manual gRPC clients, they need a running server
 - `weights/` - local model files (gitignored except `.gitkeep` and `models.json`): one folder per model:
   `text/` (weights, `roberta-base` config and tokenizer), `image/` (ResNet weights)
 
@@ -62,7 +67,7 @@ just                            # list all recipes
 - Paths via `pathlib.Path`, resolved relative to the service root; configurable values go to
   `config.yaml` or env, not constants scattered in code.
 - **Never import from `model/`.** If research code is needed in production, port a clean,
-  typed version into `app/`.
+  typed version into `src/cogniflex_inference/`.
 - Names: `snake_case` modules and functions, `PascalCase` classes, one detector per module.
 - Proto changes: edit `../proto/cogniflex/inference/analyzer.proto`, run `just proto`, update the
   servicer and make sure the backend still builds.
@@ -80,4 +85,4 @@ just                            # list all recipes
 - `just sync` succeeds and `just run` starts with local weights.
 - Exercise changed RPCs with the `just test-*` clients.
 - If you add automated tests, use `pytest` (`uv add --dev pytest`) under `tests/`, keep them
-  free of real weights by using the mocks.
+  free of real weights.

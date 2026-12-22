@@ -19,19 +19,19 @@ proto:
 
 # Start the gRPC server on :50051
 run:
-    uv run main.py
+    uv run python -m cogniflex_inference
 
 # Send text to a running server
 test-text text:
-    uv run tests/test_text_client.py "{{text}}"
+    uv run scripts/send_text.py "{{text}}"
 
 # Send an image to a running server
 test-photo path:
-    uv run tests/test_photo_client.py "{{path}}"
+    uv run scripts/send_photo.py "{{path}}"
 
 # Send a video to a running server
 test-video path:
-    uv run tests/test_video_client.py "{{path}}"
+    uv run scripts/send_video.py "{{path}}"
 
 # Re-resolve the lockfile after editing pyproject.toml
 lock:
