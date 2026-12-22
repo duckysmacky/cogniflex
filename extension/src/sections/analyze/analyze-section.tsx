@@ -5,7 +5,7 @@ import { useT } from '@/i18n';
 import { AnalyzeResult } from '@/sections/analyze/components/analyze-result';
 import type { Nullable } from '@/types';
 import { formatFileSize, getFileExtension } from '@/utils';
-import { IconMovie, IconPaperclip, IconPhoto, IconQuestionMark, IconX } from '@tabler/icons-react';
+import { IconPaperclip, IconPhoto, IconQuestionMark, IconX } from '@tabler/icons-react';
 import { AxiosError } from 'axios';
 import { useState, type ChangeEvent } from 'react';
 import { useDropzone, type DropzoneOptions } from 'react-dropzone';
@@ -13,9 +13,6 @@ import { useDropzone, type DropzoneOptions } from 'react-dropzone';
 const getFileIcon = (file: File) => {
   if (file.type.startsWith('image/')) {
     return IconPhoto;
-  }
-  if (file.type.startsWith('video/')) {
-    return IconMovie;
   }
   return IconQuestionMark;
 };
@@ -36,6 +33,12 @@ export const AnalyzeSection = () => {
 
   const onDrop: DropzoneOptions['onDrop'] = (acceptedFiles) => {
     const acceptedFile = acceptedFiles[0];
+    if (!acceptedFile) {
+      setError(t.errors[415]);
+      return;
+    }
+
+    setError('');
     setText('');
     setFile(acceptedFile);
   };
@@ -45,7 +48,7 @@ export const AnalyzeSection = () => {
     getInputProps,
     inputRef: fileInputRef,
     isDragActive,
-  } = useDropzone({ onDrop, noClick: true, noKeyboard: true });
+  } = useDropzone({ onDrop, accept: { 'image/*': [] }, noClick: true, noKeyboard: true });
 
   const handleChange = (e: ChangeEvent<HTMLTextAreaElement>) => setText(e.target.value);
 
@@ -79,7 +82,7 @@ export const AnalyzeSection = () => {
 
   return (
     <div>
-      <input accept="image/*,video/*" ref={fileInputRef} type="file" hidden {...getInputProps()} />
+      <input ref={fileInputRef} type="file" hidden {...getInputProps()} />
 
       <div className="flex flex-col gap-3 px-5 py-4">
         <h2 className="text-sm font-bold">{t.analyze.title}</h2>

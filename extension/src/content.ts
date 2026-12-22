@@ -199,19 +199,11 @@ function isMediaCandidate(element: Element) {
     return !!element.currentSrc || !!element.src;
   }
 
-  if (element instanceof HTMLVideoElement) {
-    return !!element.currentSrc || !!element.src;
-  }
-
   return false;
 }
 
 function getMediaUrl(element: Element) {
   if (element instanceof HTMLImageElement) {
-    return element.currentSrc || element.src;
-  }
-
-  if (element instanceof HTMLVideoElement) {
     return element.currentSrc || element.src;
   }
 

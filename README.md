@@ -44,7 +44,7 @@ The extension is not in the Chrome Web Store yet, so it is installed by hand in 
 4. Open the extension popup and turn detection on with the switch at the top
 
 > [!IMPORTANT]
-> Analyzed content leaves your browser. While detection is on, text blocks, images and videos from the pages you open are uploaded to the server from the settings, which is `https://cogniflex.nikdor.xyz` by default. Detection is off until you turn it on. Turn it off on pages with private content, or use your own server.
+> Analyzed content leaves your browser. While detection is on, text blocks and images from the pages you open are uploaded to the server from the settings, which is `https://cogniflex.nikdor.xyz` by default. Detection is off until you turn it on. Turn it off on pages with private content, or use your own server.
 
 ## API
 
