@@ -46,7 +46,8 @@ extension / frontend --REST--> backend --gRPC(:50051)--> inference
   worker, which performs the HTTP request (`src/api/proxy/`).
 - Both backend and inference generate code from `proto/` at build time; generated code is never
   committed. A proto change must keep backend and inference compiling in the same PR.
-- `model/` produces weights; the result is shipped to `inference/weights/` manually, never via imports.
+- `model/` produces weights; the result is uploaded to the
+  model's `cogniflex/*` Hugging Face repo and fetched by `inference/scripts/download_models.py`, never via imports.
 - Full stack: `docker compose up --build` (config from `.env`, template in `.env.example`).
 
 ## Tools and skills

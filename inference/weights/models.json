@@ -1,0 +1,10 @@
+{
+  "text": {
+    "repo": "cogniflex/text-detector",
+    "revision": "3c6b2dc057695a310501f095296d306f5a898372"
+  },
+  "image": {
+    "repo": "cogniflex/image-detector",
+    "revision": "81e0351585d8dbd9028aeb2562d0efeb71d282bf"
+  }
+}

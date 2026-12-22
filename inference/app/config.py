@@ -25,7 +25,7 @@ class ImageModelSettings:
 @dataclass(frozen=True)
 class TextModelSettings:
     model_weights: Path
-    model_name: str
+    model_dir: Path
 
 
 @dataclass(frozen=True)
@@ -81,6 +81,6 @@ def load_settings(service_root: Path, project_root: Path) -> Settings:
         ),
         text_model=TextModelSettings(
             model_weights=_resolve_service_path(service_root, text_config["model_weights"]),
-            model_name=text_config.get("model_name", "roberta-base"),
+            model_dir=_resolve_service_path(service_root, text_config["model_dir"]),
         ),
     )

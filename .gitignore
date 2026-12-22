@@ -17,7 +17,9 @@ inference/generated/
 **.pth
 **.safetensors
 
+inference/weights/*
 !inference/weights/.gitkeep
+!inference/weights/models.json
 !model/artifacts/.gitkeep
 !model/artifacts/**/.gitkeep
 graphify-out/

@@ -8,6 +8,10 @@ default:
 sync:
     uv sync
 
+# Download model files into weights/
+download-models:
+    uv run scripts/download_models.py
+
 # Generate Python gRPC stubs into generated/
 proto:
     mkdir -p generated

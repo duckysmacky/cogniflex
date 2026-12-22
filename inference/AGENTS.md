@@ -9,14 +9,15 @@ Python gRPC service that serves the ML models to the backend. Read the root `AGE
 - `grpcio` / `grpcio-tools`, `protobuf`; stubs generated from `../proto` into `generated/` (gitignored)
 - PyTorch + torchvision from the **CPU-only** index (`pytorch-cpu` in `pyproject.toml`), Hugging Face
   `transformers` (RoBERTa text model), ResNet18 image models, OpenCV headless, Pillow, safetensors, PyYAML
-- Docker image: `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (see `Dockerfile`); `roberta-base`
-  is downloaded at build time with `HF_TOKEN` passed as a build secret
+- Docker image: `ghcr.io/astral-sh/uv:python3.12-bookworm-slim` (see `Dockerfile`); models are
+  not part of the image, `docker-compose.yml` mounts `weights/`
 
 ## Build and run
 
 ```bash
 cd inference
 just sync                       # uv sync -> .venv
+just download-models            # fetch model files into weights/
 just proto                      # generate gRPC stubs (main.py also does this if stale)
 just run                        # gRPC server on $GRPC_HOST:$GRPC_PORT (default [::]:50051)
 just test-text "some text"      # manual client against a running server
@@ -26,8 +27,8 @@ just                            # list all recipes
 ```
 
 - Weights listed in `config.yaml` must exist in `weights/` or the server will not start.
-  Download sources belong in `inference/README.md`; if a source is missing there, ask the user.
-- Env vars come from the root `.env` (`GRPC_HOST`, `GRPC_PORT`, `HF_TOKEN`).
+  Fetch them with `just download-models`.
+- Env vars come from the root `.env` (`GRPC_HOST`, `GRPC_PORT`).
 - Never use `pip install` or a hand-made venv. Add deps with `uv add <pkg>` (`uv add --dev` for
   dev-only tools) and commit `uv.lock`. Keep torch/torchvision on the CPU index; never pull CUDA wheels.
 
@@ -40,8 +41,10 @@ just                            # list all recipes
 - `app/grpc_service.py` - `AnalyzerServicer`, one method per RPC in `analyzer.proto`
 - `app/detectors/` - model wrappers (`*_detector.py`), stubs in `mocks.py` (video is a stub)
 - `app/inference/` - runtime preprocessing helpers
+- `scripts/download_models.py` - fetches the models listed in `weights/models.json`
 - `tests/` - manual gRPC client scripts (`test_*_client.py`), they need a running server
-- `weights/` - local model files (gitignored except `.gitkeep`)
+- `weights/` - local model files (gitignored except `.gitkeep` and `models.json`): one folder per model:
+  `text/` (weights, `roberta-base` config and tokenizer), `image/` (ResNet weights)
 
 ## Rules
 
@@ -67,8 +70,9 @@ just                            # list all recipes
 ## Model weights
 
 - Never commit weights (`*.pth`, `*.safetensors`, `*.onnx`, ...) or downloaded HF caches.
-- Adding or replacing a model: update `config.yaml` paths and add the file's download source,
-  expected filename and target path (`inference/weights/<file>`) to `inference/README.md`.
+- Each model has its own Hugging Face repo (`cogniflex/text-detector`, `cogniflex/image-detector`), downloaded into
+  `weights/<name>/`. Adding or replacing one: upload it there, update the revision in
+  `weights/models.json` and the `config.yaml` paths.
 - If you do not know where a weights file came from, ask the user instead of guessing.
 
 ## Checks before pushing

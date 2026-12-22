@@ -57,8 +57,8 @@ just sync
 По умолчанию ожидаются:
 
 ```text
-inference/weights/resnet_general92.pth
-inference/weights/resnet_faces88.pth
+inference/weights/image/general.pth
+inference/weights/image/faces.pth
 ```
 
 ## Конфигурация
@@ -78,11 +78,11 @@ app:
 
 models:
   image:
-    general_weights: weights/resnet_general92.pth
-    faces_weights: weights/resnet_faces88.pth
+    general_weights: weights/image/general.pth
+    faces_weights: weights/image/faces.pth
   text:
-    model_weights: weights/model_texts.safetensors
-    model_name: roberta-base
+    model_weights: weights/text/model.safetensors
+    model_dir: weights/text
 ```
 
 Пути к весам относительные от директории `inference/`.
@@ -138,8 +138,8 @@ python tests/test_text_client.py "текст для анализа"
 
 | Модель | Файл | Назначение |
 | --- | --- | --- |
-| General | `resnet_general92.pth` | Обычные изображения |
-| Faces | `resnet_faces88.pth` | Изображения с лицами |
+| General | `general.pth` | Обычные изображения |
+| Faces | `faces.pth` | Изображения с лицами |
 
 ### AnalyzeVideo
 
@@ -156,7 +156,7 @@ python tests/test_text_client.py "текст для анализа"
 | --- | --- |
 | Вход | `string text` |
 | Выход | `class` (`"human"` или `"ai"`), `confidence` (`0.0` - `1.0`) |
-| General | `model_texts.safetensors` | текст |
+| General | `model.safetensors` | текст |
 
 ## Лимит размера сообщений
 

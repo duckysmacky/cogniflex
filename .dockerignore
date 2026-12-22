@@ -20,3 +20,4 @@ model/artifacts
 model/weights
 **/.venv
 inference/generated
+inference/weights

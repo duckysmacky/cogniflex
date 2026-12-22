@@ -7,8 +7,8 @@ app:
 
 models:
   image:
-    general_weights: weights/resnet_general92.pth
-    faces_weights: weights/resnet_faces88.pth
+    general_weights: weights/image/general.pth
+    faces_weights: weights/image/faces.pth
   text:
-    model_weights: weights/model_texts.safetensors
-    model_name: roberta-base
+    model_weights: weights/text/model.safetensors
+    model_dir: weights/text

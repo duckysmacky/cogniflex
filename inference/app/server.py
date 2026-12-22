@@ -104,7 +104,7 @@ def _load_text_model(settings):
     
     detector = TextDetector(
         model_weights_path=str(text_config.model_weights),
-        model_name=text_config.model_name
+        model_dir=str(text_config.model_dir)
     )
     logging.info("Text model loaded successfully!")
     

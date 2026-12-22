@@ -12,14 +12,7 @@ COPY inference/pyproject.toml inference/uv.lock inference/.python-version ./
 
 RUN uv sync --locked --no-dev --no-install-project
 
-# Download before copying sources so the layer stays cached until deps change.
-# HF_TOKEN is a build secret: available to this step only, never stored in the image.
-RUN --mount=type=secret,id=HF_TOKEN,env=HF_TOKEN \
-    python -c "from transformers import AutoTokenizer, AutoModel; \
-    AutoTokenizer.from_pretrained('roberta-base'); \
-    AutoModel.from_pretrained('roberta-base')"
-
-# Use the cached model at runtime instead of hitting Hugging Face on startup
+# Models are mounted from the host, never fetch them from Hugging Face
 ENV HF_HUB_OFFLINE=1
 
 COPY inference/ .
