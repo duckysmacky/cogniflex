@@ -45,6 +45,13 @@ app:
       max-image-size: "${INPUT_MAX_IMAGE_SIZE:10MB}"
       max-video-size: "${INPUT_MAX_VIDEO_SIZE:100MB}"
       max-image-pixels: "${INPUT_MAX_IMAGE_PIXELS:50000000}"
+  analysis:
+    fusion:
+      text:
+        intercept: "${TEXT_FUSION_INTERCEPT:-5.46}"
+        model-logit-weight: "${TEXT_FUSION_MODEL_LOGIT_WEIGHT:2.08}"
+        static-score-weight: "${TEXT_FUSION_STATIC_SCORE_WEIGHT:1.26}"
+        rule-weights: {}
 
 management:
   server:
