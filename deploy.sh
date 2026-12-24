@@ -49,10 +49,6 @@ log "Fetching latest changes"
 git fetch origin "$BRANCH"
 git reset --hard "origin/$BRANCH"
 
-log "Downloading models"
-# uv installs to ~/.local/bin, which non-interactive SSH shells may not search
-PATH="$HOME/.local/bin:$PATH" uv run inference/scripts/download_models.py
-
 if [[ -n "$REGISTRY" && -n "$REGISTRY_USERNAME" && -n "$REGISTRY_TOKEN" ]]; then
   log "Logging into container registry '$REGISTRY'"
   printf '%s' "$REGISTRY_TOKEN" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
@@ -63,6 +59,10 @@ log "Stopping app services and removing old images"
 docker compose rm -sf backend inference
 remove_project_images
 docker image prune -f
+
+log "Downloading models"
+# uv installs to ~/.local/bin, which non-interactive SSH shells may not search
+PATH="$HOME/.local/bin:$PATH" uv run inference/scripts/download_models.py
 
 log "Pulling images with tag '$IMAGE_TAG'"
 docker compose pull
