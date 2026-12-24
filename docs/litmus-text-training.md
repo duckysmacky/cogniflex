@@ -201,6 +201,35 @@ At that operating point:
 - SemEval student essays 14%, MAGE human 16%
 - light edits caught 35%, RAID-old AI 94.5%
 
+### Fusion check and refit
+
+The fusion weights belong to one model **and** one version of the static rules, so they go stale when
+either changes. Run the check:
+
+- whenever a new text model is trained or pinned in `models.json`
+- after any change to the static rules or their config (`static-analysis-config.yml`, rule code, preprocessing)
+- now and then (e.g. per release) with a refreshed benchmark, to catch drift from newer AI generators
+
+Steps (commands in [Reproducing](#reproducing)):
+
+1. Score the benchmark with the model (`bench_scores.parquet` from the training kernel, or any parquet with `row_id` + `p_ai`).
+2. Score it with the **current** backend rules: `static_scores/score_static.py`. Never reuse an old
+   `static_scores.parquet` after the rules changed.
+3. Run `fusion.py --current <intercept>,<logit>,<static>` with the values from `application.yml`
+   (defaults to the shipped ones). It prints out-of-fold metrics for "current weights" next to a fresh
+   "learned" fit, and writes the refit to `--out`.
+4. Decide:
+   - If the current weights are within about 0.5 points of the refit on FPR and TPR at 0.5, and ECE stays
+     under about 0.03, keep them.
+   - Otherwise copy the refit into `application.yml` defaults, `.env.example` and the `backend/README.md`
+     table, and run the backend tests (some tests use their own fixed weights and don't need changes).
+5. Also look at the per-slice flag rates at the new operating point (control human, SemEval, MAGE, edits).
+   The fit only sees the core slice, so a refit can trade core accuracy for worse behavior elsewhere.
+
+`learned (+rules)` adds one indicator per static rule. It has never beaten the plain fit, but check it again
+when rules are added; if it wins clearly, its rule coefficients go to `rule-weights` (quote keys as
+`"[T8_EM_DASH_DENSITY]"`).
+
 ### Known weaknesses
 
 - **Student essays** (SemEval/OUTFOX, ASAP-style) and **MAGE OOD human text**: formulaic, polished human writing.

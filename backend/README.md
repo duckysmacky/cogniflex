@@ -69,6 +69,8 @@ Set through environment variables or the root `.env`:
 | `TEXT_FUSION_MODEL_LOGIT_WEIGHT` | `2.08` | Model log-odds coefficient |
 | `TEXT_FUSION_STATIC_SCORE_WEIGHT` | `1.26` | Static score coefficient |
 
+The defaults are fitted for the text model pinned in `inference/weights/models.json` and the current static rules. Recheck them with `model/text_v2/fusion.py` after changing either (see [Fusion check and refit](../docs/litmus-text-training.md#fusion-check-and-refit)).
+
 Set per-rule coefficients under `app.analysis.fusion.text.rule-weights` in [application.yml](src/main/resources/application.yml). Quote bracketed keys like `"[T8_EM_DASH_DENSITY]": 0.5` to preserve underscores. Each matched rule contributes once. Unlisted rules contribute zero.
 
 Static rule weights and thresholds are in [`static-analysis-config.yml`](src/main/resources/analysis/static-analysis-config.yml). Health checks are at `/health/liveness` and `/health/readiness` on the management port.

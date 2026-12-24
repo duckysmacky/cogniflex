@@ -2,7 +2,7 @@
 
 Fits a logistic regression on [model logit, static score, rule indicators] over the benchmark core
 with 5-fold cross-validation grouped by source document, so every reported number is out-of-fold.
-Prints the current fixed 75/25 fusion next to the learned one and writes the final weights as JSON.
+Prints the weights currently in production (`--current`) next to the refit and writes the new weights as JSON.
 """
 
 import argparse
@@ -16,7 +16,8 @@ from sklearn.model_selection import GroupKFold
 
 from metrics import summarize
 
-STATIC_WEIGHT, DYNAMIC_WEIGHT = 0.75, 0.25
+# backend app.analysis.fusion.text defaults: intercept, model-logit-weight, static-score-weight
+PRODUCTION = "-5.46,2.08,1.26"
 
 
 def logit(p: np.ndarray, eps: float = 1e-4) -> np.ndarray:
@@ -38,6 +39,7 @@ def main() -> None:
     parser.add_argument("--static", type=Path, required=True)
     parser.add_argument("--scores", type=Path, required=True, help="parquet with row_id + p_ai")
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--current", default=PRODUCTION, help="production weights as intercept,logit,static")
     args = parser.parse_args()
 
     bench = pd.read_parquet(args.bench)
@@ -51,8 +53,10 @@ def main() -> None:
     results = {
         "model only": core["p_model"].to_numpy(),
         "static only": core["aiProbability"].to_numpy(),
-        "fixed 75/25": STATIC_WEIGHT * core["aiProbability"].to_numpy() + DYNAMIC_WEIGHT * core["p_model"].to_numpy(),
     }
+    intercept, w_logit, w_static = map(float, args.current.split(","))
+    current = intercept + w_logit * logit(core["p_model"].to_numpy()) + w_static * core["aiProbability"].to_numpy()
+    results["current weights"] = 1 / (1 + np.exp(-current))
 
     for name, use_rules in (("learned (logit+static)", False), ("learned (+rules)", True)):
         x = features(core, rules, use_rules)
