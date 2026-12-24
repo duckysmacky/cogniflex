@@ -37,8 +37,8 @@ def load_token() -> str:
     if token:
         return token
 
-    env_path = Path.home() / "dev/projects/cogniflex/.env"
-    for line in env_path.read_text().splitlines():
+    env_path = Path(__file__).resolve().parents[2] / ".env"
+    for line in (env_path.read_text().splitlines() if env_path.exists() else []):
         if line.startswith("OPENROUTER_TOKEN="):
             return line.split("=", 1)[1].strip().strip('"')
 
