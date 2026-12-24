@@ -36,7 +36,10 @@ Built and evaluated with the scripts in `text_v2/`. Heavy steps run as private K
 3. `make_bench.py` assembles the benchmark from documents never used for training
 4. `kaggle/build_human2` adds pre-2022 human text, dropping any chunk that shares an 8-word sequence with the benchmark
 5. `kaggle/train` fine-tunes the detector (`python push.py <run> CFX_BASE=<encoder>`) and scores the benchmark
-6. `evaluate.py` and `fusion.py` report the metrics and fit the backend score fusion
+6. `evaluate.py` reports the metrics; `static_scores/` scores the benchmark with the real backend rules, and `fusion.py` fits the backend score fusion from both
+7. `cpu_latency.py` measures CPU latency through the production `TextDetector`
+
+The full training report, results, lessons and next steps are in [docs/litmus-text-training.md](../docs/litmus-text-training.md).
 
 Text is whitespace-flattened before tokenization, in training and in the inference service: the human corpora lost their paragraph breaks, so layout would otherwise be a strong false AI cue.
 
