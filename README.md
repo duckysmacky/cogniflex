@@ -114,11 +114,8 @@ The first build takes a while. Once started, the API is available at `http://127
 Each release also comes with prebuilt images. To use them instead of building, check out the matching release tag and run:
 
 ```bash
-VERSION=<version>    # for example 0.2.2
-for service in backend inference; do
-  docker pull ghcr.io/duckysmacky/cogniflex-$service:$VERSION
-  docker tag ghcr.io/duckysmacky/cogniflex-$service:$VERSION cogniflex-$service:latest
-done
+export IMAGE_TAG=<version>    # for example 0.2.2, defaults to latest
+docker compose pull backend inference
 docker compose up --no-build -d
 ```
 
