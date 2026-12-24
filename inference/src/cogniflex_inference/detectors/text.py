@@ -43,6 +43,9 @@ class TextDetector:
         self.model.eval()
 
     def predict_text(self, text: str) -> tuple[float, int]:
+        # The model is trained on whitespace-flattened text, so layout cannot act as an AI cue
+        text = " ".join(text.split())
+
         with torch.no_grad():
             with self._tokenizer_lock:
                 encoded = self.tokenizer(
