@@ -65,9 +65,9 @@ def main() -> None:
     table = pd.DataFrame({name: summarize(labels, scores) for name, scores in results.items()}).T
     print(table[["auroc", "tpr@1%fpr", "fpr", "tpr", "ece", "brier"]].round(3).to_string())
 
-    final = LogisticRegression(max_iter=2000, class_weight="balanced").fit(features(core, rules, True), labels)
-    weights = {"intercept": float(final.intercept_[0]), "model_logit": float(final.coef_[0][0]),
-               "static_score": float(final.coef_[0][1]), "rules": dict(zip(rules, map(float, final.coef_[0][2:])))}
+    # rule indicators add nothing over the static score with a strong model, so the shipped fit omits them
+    final = LogisticRegression(max_iter=2000, class_weight="balanced").fit(features(core, rules, False), labels)
+    weights = {"intercept": float(final.intercept_[0]), "model_logit": float(final.coef_[0][0]), "static_score": float(final.coef_[0][1])}
     args.out.write_text(json.dumps(weights, indent=2))
     print(json.dumps(weights, indent=2))
 
