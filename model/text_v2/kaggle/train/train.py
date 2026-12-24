@@ -94,9 +94,12 @@ def load_mix() -> tuple[pd.DataFrame, pd.DataFrame]:
         fresh = pd.read_parquet(find("fresh_train.parquet"))
     except StopIteration:
         print("no fresh_train.parquet attached")
-        fresh = pd.DataFrame({"text": [], "model": [], "job_id": []})
+        fresh = pd.DataFrame({"text": [], "model": [], "job_id": [], "source_doc_id": [], "domain": []})
+    # fresh texts share the stratum of the human document whose title prompted them
+    doc_source = fresh["source_doc_id"].fillna("").str.split(":").str[0] if len(fresh) else pd.Series(dtype=str)
+    fresh_stratum = doc_source.where(doc_source != "raid", "raid:" + fresh.get("domain", pd.Series(dtype=str)))
     fresh_bucket = fresh["job_id"].map(lambda k: 0.0 if bucket(k) < 0.9 else 0.82)
-    frames.append(pd.DataFrame({"text": fresh["text"], "label": 1, "source": "fresh", "stratum": "fresh", "generator": fresh["model"], "bucket": fresh_bucket}))
+    frames.append(pd.DataFrame({"text": fresh["text"], "label": 1, "source": "fresh", "stratum": fresh_stratum, "generator": fresh["model"], "bucket": fresh_bucket}))
 
     data = pd.concat(frames, ignore_index=True).dropna(subset=["text"])
     data["text"] = data["text"].map(normalize)
@@ -106,17 +109,22 @@ def load_mix() -> tuple[pd.DataFrame, pd.DataFrame]:
     train = data[data["split"] == "train"]
     val = data[data["split"] == "val"]
 
-    # Within every stratum that has both labels, both get the same count, so corpus style carries
-    # no label information. Single-label strata are capped to keep the overall classes close.
+    # AI rows never outnumber human rows within a stratum, so corpus or prompt style carries no
+    # label information. Fresh generations fill the AI budget first, older corpora fill the rest.
     parts: list[pd.DataFrame] = []
-    for stratum, group in train.groupby("stratum"):
-        if stratum == "fresh":
-            parts += [group] * CONFIG["fresh_repeat"]
-        elif group["label"].nunique() == 2:
-            n = min(group["label"].value_counts().min(), CONFIG["mixed_cap"])
-            parts += [group[group["label"] == label].sample(n, random_state=CONFIG["seed"]) for label in (0, 1)]
-        else:
-            parts.append(group.sample(min(len(group), CONFIG["single_cap"]), random_state=CONFIG["seed"]))
+    for _, group in train.groupby("stratum"):
+        humans = group[group["label"] == 0]
+        ais = group[group["label"] == 1]
+        fresh_ai = pd.concat([ais[ais["source"] == "fresh"]] * CONFIG["fresh_repeat"])
+        other_ai = ais[ais["source"] != "fresh"].sample(frac=1, random_state=CONFIG["seed"])
+
+        if len(humans) == 0:
+            parts.append(pd.concat([fresh_ai, other_ai]).head(CONFIG["single_cap"]))
+            continue
+
+        humans = humans.sample(min(len(humans), CONFIG["mixed_cap"] if len(ais) else CONFIG["single_cap"]), random_state=CONFIG["seed"])
+        budget = len(humans)
+        parts += [humans, fresh_ai.head(budget), other_ai.head(max(0, budget - len(fresh_ai)))]
     train = pd.concat(parts, ignore_index=True)
     train = train.sample(frac=1, random_state=int(rng.integers(1e9))).reset_index(drop=True)
 
