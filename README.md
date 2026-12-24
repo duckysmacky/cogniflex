@@ -77,8 +77,8 @@ No key is needed. Requests are limited to 100 per minute per IP address. Limits 
 
 | Model | Detects | Based on |
 |---|---|---|
-| [cogniflex/text-detector](https://huggingface.co/cogniflex/text-detector) | AI-generated English text | RoBERTa |
-| [cogniflex/image-detector](https://huggingface.co/cogniflex/image-detector) | AI-generated images, with separate weights for pictures with faces | ResNet-18 |
+| [cogniflex/litmus-text-en](https://huggingface.co/cogniflex/litmus-text-en) | AI-generated English text | DeBERTa-v3 |
+| [cogniflex/litmus-image](https://huggingface.co/cogniflex/litmus-image) | AI-generated images, with separate weights for pictures with faces | ResNet-18 |
 
 The model cards describe the files, training data, evaluation and how to load each model. See [`model/`](model/README.md) for how they were trained.
 

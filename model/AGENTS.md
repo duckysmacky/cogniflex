@@ -25,6 +25,11 @@ Select `.venv` as the notebook kernel. Never install into the system Python. New
 New experiments get a clearly named notebook or subpackage, no `test2.py` or `tmp/`. Reusable logic
 moves out of notebooks into `utils/`.
 
+## Text detection
+
+Before any work on text detection models, data or benchmarks, read `docs/litmus-text-training.md`:
+it has the serving contract, the training recipes, what failed and why, and the next steps.
+
 ## Rules
 
 - **Never commit** datasets, weights, checkpoints, `*.npy`, `*.csv` or caches.
