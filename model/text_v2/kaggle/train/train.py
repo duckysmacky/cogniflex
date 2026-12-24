@@ -5,6 +5,7 @@ inference service loads it unchanged for any encoder: the architecture comes fro
 The fitted temperature is folded into the last linear layer, so softmax output is calibrated.
 """
 
+from collections.abc import Callable
 import hashlib
 import json
 import math
@@ -21,7 +22,7 @@ import torch.nn as nn
 from safetensors.torch import save_file
 from sklearn.metrics import roc_auc_score
 from torch.utils.data import DataLoader, Dataset
-from transformers import AutoModel, AutoTokenizer, get_linear_schedule_with_warmup
+from transformers import AutoModel, AutoTokenizer, PreTrainedTokenizerBase, get_linear_schedule_with_warmup
 
 CONFIG = {
     "base": os.environ.get("CFX_BASE", "FacebookAI/roberta-base"),
@@ -175,7 +176,7 @@ class RoBERTaDetector(nn.Module):
         return self.classifier(output.last_hidden_state[:, 0, :])
 
 
-def make_collate(tokenizer):
+def make_collate(tokenizer: PreTrainedTokenizerBase) -> Callable[[list[tuple[str, int]]], dict[str, torch.Tensor]]:
     def collate(batch: list[tuple[str, int]]) -> dict[str, torch.Tensor]:
         texts, labels = zip(*batch)
         enc = tokenizer(list(texts), truncation=True, padding=True, max_length=CONFIG["max_length"], return_tensors="pt")
@@ -184,7 +185,7 @@ def make_collate(tokenizer):
     return collate
 
 
-def predict_logits(model: nn.Module, tokenizer, texts: list[str], batch_size: int = 64) -> np.ndarray:
+def predict_logits(model: nn.Module, tokenizer: PreTrainedTokenizerBase, texts: list[str], batch_size: int = 64) -> np.ndarray:
     model.eval()
     order = np.argsort([len(t) for t in texts])
     logits = np.zeros((len(texts), 2), dtype=np.float32)
@@ -215,7 +216,7 @@ def fit_temperature(labels: np.ndarray, margin: np.ndarray) -> float:
     return best
 
 
-def score_bench(model: nn.Module, tokenizer) -> None:
+def score_bench(model: nn.Module, tokenizer: PreTrainedTokenizerBase) -> None:
     try:
         path = find("bench.parquet")
     except StopIteration:
