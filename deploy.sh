@@ -7,50 +7,27 @@ REGISTRY="${REGISTRY:-}"
 REGISTRY_USERNAME="${REGISTRY_USERNAME:-}"
 REGISTRY_TOKEN="${REGISTRY_TOKEN:-}"
 IMAGE_TAG="${IMAGE_TAG:-latest}"
+export IMAGE_TAG
 
 log() {
   printf '[deploy] %s\n' "$1"
 }
 
-remove_old_project_images() {
-  local image_ref
-  local current_image_id
-  local image_ids
-
-  for image_ref in "$@"; do
-    current_image_id="$(docker image inspect "$image_ref" --format '{{.Id}}' 2>/dev/null || true)"
-
-    image_ids="$(
-      docker images "$image_ref" \
-        --all \
-        --quiet \
-        --no-trunc \
-        | sort -u
-    )"
-
-    if [[ -z "$image_ids" ]]; then
-      continue
-    fi
-
-    while IFS= read -r image_id; do
-      if [[ -z "$image_id" || "$image_id" == "$current_image_id" ]]; then
-        continue
-      fi
-
-      docker image rm "$image_id" >/dev/null 2>&1 || true
-    done <<< "$image_ids"
-  done
-}
-
 remove_project_images() {
   local repo
-  local image_ref
+  local existing_ref
 
-  for repo in "$@"; do
-    while IFS= read -r image_ref; do
-      [[ -n "$image_ref" ]] && docker image rm "$image_ref" >/dev/null 2>&1 || true
+  # Read only app service images so depends_on services (db, redis) are kept
+  while IFS= read -r repo; do
+    [[ -z "$repo" ]] && continue
+
+    while IFS= read -r existing_ref; do
+      [[ -n "$existing_ref" ]] && docker image rm "$existing_ref" >/dev/null 2>&1 || true
     done < <(docker images "$repo" --format '{{.Repository}}:{{.Tag}}')
-  done
+  done < <(
+    docker compose config --format json \
+      | python3 -c 'import json, sys; svcs = json.load(sys.stdin)["services"]; print("\n".join(svcs[s]["image"].rsplit(":", 1)[0] for s in ("backend", "inference")))'
+  )
 }
 
 cd "$APP_DIR"
@@ -81,32 +58,14 @@ if [[ -n "$REGISTRY" && -n "$REGISTRY_USERNAME" && -n "$REGISTRY_TOKEN" ]]; then
   printf '%s' "$REGISTRY_TOKEN" | docker login "$REGISTRY" --username "$REGISTRY_USERNAME" --password-stdin
 fi
 
-if [[ -n "$REGISTRY" && -n "$REGISTRY_USERNAME" ]]; then
-  IMAGE_PREFIX="$REGISTRY/$REGISTRY_USERNAME"
+# Free the old images first so old and new never share the disk
+log "Stopping app services and removing old images"
+docker compose rm -sf backend inference
+remove_project_images
+docker image prune -f
 
-  # Free the old images first so old and new never share the disk
-  log "Stopping app services and removing old images"
-  docker compose rm -sf backend inference
-  remove_project_images \
-    "cogniflex-backend" \
-    "cogniflex-inference" \
-    "$IMAGE_PREFIX/cogniflex-backend" \
-    "$IMAGE_PREFIX/cogniflex-inference"
-  docker image prune -f
-
-  log "Pulling custom images from '$IMAGE_PREFIX'"
-  docker pull "$IMAGE_PREFIX/cogniflex-backend:$IMAGE_TAG"
-  docker pull "$IMAGE_PREFIX/cogniflex-inference:$IMAGE_TAG"
-
-  log "Tagging custom images for docker compose"
-  docker tag "$IMAGE_PREFIX/cogniflex-backend:$IMAGE_TAG" cogniflex-backend:latest
-  docker tag "$IMAGE_PREFIX/cogniflex-inference:$IMAGE_TAG" cogniflex-inference:latest
-else
-  log "No registry username provided, using local custom images"
-fi
-
-log "Pulling public service images"
-docker compose pull db redis
+log "Pulling images with tag '$IMAGE_TAG'"
+docker compose pull
 
 log "Recreating services and waiting for them to become healthy"
 if ! docker compose up -d --force-recreate --no-build --wait --wait-timeout 300; then
@@ -114,19 +73,6 @@ if ! docker compose up -d --force-recreate --no-build --wait --wait-timeout 300;
   docker compose ps
   docker compose logs --tail 50 backend inference
   exit 1
-fi
-
-log "Removing old Cogniflex images"
-if [[ -n "$REGISTRY" && -n "$REGISTRY_USERNAME" ]]; then
-  remove_old_project_images \
-    "cogniflex-backend" \
-    "cogniflex-inference" \
-    "$REGISTRY/$REGISTRY_USERNAME/cogniflex-backend" \
-    "$REGISTRY/$REGISTRY_USERNAME/cogniflex-inference"
-else
-  remove_old_project_images \
-    "cogniflex-backend" \
-    "cogniflex-inference"
 fi
 
 log "Removing dangling images"
