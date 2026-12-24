@@ -1,4 +1,5 @@
-"""Build one part of the image training pool (CFX_PART: ai_frontier, ai_other, real_photo, real_mixed, real_modern_0, real_modern_1).
+"""Build one part of the image training pool (CFX_PART: ai_frontier, ai_other, real_photo, real_mixed, real_modern_0,
+real_modern_1, real_diverse).
 
 Only permissively licensed sources (CC BY, CC0, CDLA-Permissive, Apache-2.0, MIT) are used. Generators that the
 benchmark holds out are skipped. Both classes go through the same step: long side capped at 1152, JPEG quality 95.
@@ -80,6 +81,10 @@ JOBS = {
             lambda r, p: real("commoncatalog") if r["licensename"] == "Attribution License" else None,
             lambda k: 28000, image="jpg", every=40, transform=shrink),
     ],
+    "real_diverse": [
+        Job("KoalaAI/StockImages-CC0", "206f3575579f1187548c6f47042ae9174c0a51fc", lambda f: True, [],
+            lambda r, p: real("stock"), lambda k: 4000, transform=shrink),
+    ],
     "real_mixed": [
         Job("finedet/openimages", "d492ad4d6c43af64c27bad62a1cdd6a39c6efaa7", lambda f: "/train-" in f, [],
             lambda r, p: real("openimages"), lambda k: 12000, every=20, transform=shrink),
@@ -88,6 +93,18 @@ JOBS = {
             lambda r, p: Row(r["viewport"], "train", 0, "webui-screenshot"), lambda k: 1000, transform=shrink),
     ],
 }
+
+
+def pd12m_photos() -> Iterator[dict]:
+    """The two photo archives of PD12M that are not Flickr."""
+    quota, rows = {"Wikimedia Commons": 12000, "iNaturalist": 3000}, []
+    with fs.open(f"datasets/{PD12M}@{PD12M_REVISION}/metadata/pd12m.090.parquet") as handle:
+        table = pq.read_table(handle, columns=["id", "url", "source", "width", "height"]).to_pylist()
+    for name, count in quota.items():
+        chosen = sorted((r for r in table if r["source"] == name and 1024 <= max(r["width"], r["height"]) <= 6000), key=lambda r: digest(r["id"]))
+        source = name.split()[0].lower()
+        rows += [(Row(source, "train", 0, source, id=r["id"]), r["url"]) for r in chosen[: round(count * SCALE)]]
+    return download(rows)
 
 
 def pd12m(per_source: int) -> Iterator[dict]:
@@ -148,6 +165,8 @@ def main() -> None:
             yield from run(job)
         if PART == "real_mixed":
             yield from pd12m(1500)
+        if PART == "real_diverse":
+            yield from pd12m_photos()
         if PART.startswith("real_modern"):
             yield from megalith(int(PART[-1]), 4000)
 
