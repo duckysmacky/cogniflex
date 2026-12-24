@@ -54,3 +54,10 @@ app:
     allowed-methods: [GET, POST, DELETE, PUT, OPTIONS]
     allowed-headers: ["*"]
     allow-credentials: true
+  analysis:
+    fusion:
+      text:
+        intercept: -3.2
+        model-logit-weight: 0.9
+        static-score-weight: 4.0
+        rule-weights: {}

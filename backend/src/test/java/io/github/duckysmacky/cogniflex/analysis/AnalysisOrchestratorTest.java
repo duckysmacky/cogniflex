@@ -8,6 +8,7 @@ import io.github.duckysmacky.cogniflex.analysis.static_.AnalysisRule;
 import io.github.duckysmacky.cogniflex.analysis.static_.StaticAnalyzer;
 import io.github.duckysmacky.cogniflex.analysis.static_.StaticScoreCalculator;
 import io.github.duckysmacky.cogniflex.analysis.static_.config.StaticAnalysisConfig;
+import io.github.duckysmacky.cogniflex.config.TextFusionProperties;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -22,7 +23,7 @@ class AnalysisOrchestratorTest {
     private final AnalysisOrchestrator orchestrator = new AnalysisOrchestrator(
         List.of(dynamicAnalyzer),
         List.of(new EmptyTextStaticAnalyzer()),
-        new TextOnlyScoreFusionStrategy(),
+        new TextOnlyScoreFusionStrategy(new TextFusionProperties(-3.2, 0.9, 4.0, Map.of())),
         Runnable::run
     );
 
@@ -31,9 +32,9 @@ class AnalysisOrchestratorTest {
         AnalysisResultSummary result = orchestrator.submit(textItem(Locale.ENGLISH));
 
         assertEquals(1, dynamicAnalyzer.calls);
-        assertEquals(0.575, result.score().aiProbability(), 0.0001);
-        assertEquals(0.75, result.score().staticWeight(), 0.0001);
-        assertEquals(0.25, result.score().dynamicWeight(), 0.0001);
+        assertEquals(0.511914, result.score().aiProbability(), 0.0001);
+        assertEquals(0.615827, result.score().staticWeight(), 0.0001);
+        assertEquals(0.384173, result.score().dynamicWeight(), 0.0001);
         assertEquals(List.of(), result.evidence());
     }
 
