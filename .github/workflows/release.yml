@@ -179,12 +179,15 @@ jobs:
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
       - name: Deploy application over SSH
         uses: appleboy/ssh-action@v1.2.5
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         with:
           host: ${{ secrets.SERVER_HOST }}
           username: ${{ secrets.SERVER_USER }}
           key: ${{ secrets.SERVER_SSH_KEY }}
           port: ${{ secrets.SERVER_PORT || '22' }}
           command_timeout: 60m
+          envs: HF_TOKEN
           script: |
             export APP_DIR="${{ secrets.SERVER_DEPLOY_PATH }}"
             export DEPLOY_BRANCH="master"

@@ -7,6 +7,7 @@
 
 import argparse
 import json
+import os
 import shutil
 from pathlib import Path
 
@@ -51,6 +52,7 @@ def remove_unused_models(active_names: set[str]) -> None:
 
 def main() -> None:
     args = parse_args()
+    token = os.getenv("HF_TOKEN") or None
     models = json.loads((WEIGHTS_DIR / "models.json").read_text(encoding="utf-8"))
 
     remove_unused_models(set(models.keys()))
@@ -72,6 +74,7 @@ def main() -> None:
             expected["repo"],
             revision=expected["revision"],
             local_dir=model_dir,
+            token=token,
             ignore_patterns=["README.md", ".gitattributes"],
         )
         (model_dir / SOURCE_MARKER).write_text(
