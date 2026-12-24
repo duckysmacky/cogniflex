@@ -19,7 +19,7 @@ def main() -> None:
             "id": f"duckysmacky/cfx-train-{name}", "title": f"cfx-train-{name}", "code_file": "train.py",
             "language": "python", "kernel_type": "script", "is_private": True, "enable_gpu": True,
             "enable_internet": True, "dataset_sources": ["duckysmacky/cfx-text-bench"] + (["duckysmacky/cfx-fresh-train"] if overrides.pop("FRESH", "1") == "1" else []),
-            "competition_sources": [], "kernel_sources": ["duckysmacky/cfx-build-raid", "duckysmacky/cfx-build-pool"],
+            "competition_sources": [], "kernel_sources": ["duckysmacky/cfx-build-raid", "duckysmacky/cfx-build-pool"] + (["duckysmacky/cfx-build-human2"] if overrides.pop("HUMAN2", "1") == "1" else []),
         }
         (Path(tmp) / "kernel-metadata.json").write_text(json.dumps(metadata))
         subprocess.run(["kaggle", "kernels", "push", "-p", tmp], check=True)

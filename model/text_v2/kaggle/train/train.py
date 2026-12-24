@@ -43,6 +43,9 @@ INPUT = Path("/kaggle/input")
 OUT = Path("/kaggle/working")
 HIDDEN_RE = re.compile("[​‌‍⁠﻿­]")
 RAID_BASE_MODELS = {"gpt2", "mpt", "mistral", "gpt3", "cohere"}
+# formatting/noise attacks exist only on the AI side of RAID and would teach "noisy text = AI"
+RAID_ATTACKS = {"none", "paraphrase", "synonym"}
+HUMAN_CAP_PER_SOURCE = 15000
 
 
 def find(name: str) -> Path:
@@ -54,9 +57,9 @@ def bucket(key: str) -> float:
 
 
 def normalize(text: str) -> str:
-    text = HIDDEN_RE.sub("", str(text).replace("\r\n", "\n").replace("\r", "\n"))
-    text = re.sub(r"[ \t]+\n", "\n", text)
-    return re.sub(r"\n{3,}", "\n\n", text).strip()
+    """Must match TextDetector.predict_text: layout is flattened because human corpora lost
+    their paragraph breaks while AI corpora kept them, which taught the model a layout shortcut."""
+    return " ".join(HIDDEN_RE.sub("", str(text)).split())
 
 
 def split_of(b: float) -> str:
@@ -70,7 +73,14 @@ def load_mix() -> tuple[pd.DataFrame, pd.DataFrame]:
     pool = pd.read_parquet(find("pool_human.parquet"))
     frames.append(pd.DataFrame({"text": pool["text"], "label": 0, "source": pool["source"], "generator": "human", "bucket": pool["bucket"]}))
 
+    try:
+        human2 = pd.read_parquet(find("human2.parquet"))
+        frames.append(pd.DataFrame({"text": human2["text"], "label": 0, "source": human2["source"], "generator": "human", "bucket": human2["bucket"]}))
+    except StopIteration:
+        print("no human2.parquet attached")
+
     raid_ai = pd.read_parquet(find("raid_ai.parquet"))
+    raid_ai = raid_ai[raid_ai["attack"].isin(RAID_ATTACKS)]
     # base (non-chat) models mostly produce degenerate text; keep a third of them
     base = raid_ai["model"].isin(RAID_BASE_MODELS)
     raid_ai = pd.concat([raid_ai[~base], raid_ai[base].sample(frac=0.33, random_state=CONFIG["seed"])])
@@ -99,7 +109,7 @@ def load_mix() -> tuple[pd.DataFrame, pd.DataFrame]:
     fresh_train = train[train["source"] == "fresh"]
     rest = train[train["source"] != "fresh"]
     per_class = (CONFIG["train_size"] - len(fresh_train) * CONFIG["fresh_repeat"]) // 2
-    humans = rest[rest["label"] == 0]
+    humans = rest[rest["label"] == 0].sample(frac=1, random_state=CONFIG["seed"]).groupby("source").head(HUMAN_CAP_PER_SOURCE)
     ais = rest[rest["label"] == 1]
     humans = humans.sample(min(len(humans), per_class + len(fresh_train) * CONFIG["fresh_repeat"]), random_state=CONFIG["seed"])
     ais = ais.sample(min(len(ais), per_class), random_state=CONFIG["seed"])
@@ -138,7 +148,7 @@ class TextDataset(Dataset):
 class RoBERTaDetector(nn.Module):
     def __init__(self, base: str, dropout_rate: float = 0.3) -> None:
         super().__init__()
-        self.roberta = AutoModel.from_pretrained(base)
+        self.roberta = AutoModel.from_pretrained(base, dtype=torch.float32)
         hidden_size = self.roberta.config.hidden_size
         self.classifier = nn.Sequential(
             nn.Dropout(dropout_rate),
