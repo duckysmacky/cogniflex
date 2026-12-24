@@ -1,0 +1,7 @@
+// Writes the backend runtime classpath to the file given by -PclasspathOut
+allprojects {
+    tasks.register('benchClasspath') {
+        dependsOn 'classes'
+        doLast { new File(project.property('classpathOut')).text = sourceSets.main.runtimeClasspath.asPath }
+    }
+}
