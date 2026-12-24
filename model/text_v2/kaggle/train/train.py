@@ -33,7 +33,8 @@ CONFIG = {
     "weight_decay": 0.01,
     "crop_prob": 0.5,
     "crop_words": (40, 320),
-    "train_size": int(os.environ.get("CFX_TRAIN_SIZE", "120000")),
+    "mixed_cap": 15000,
+    "single_cap": int(os.environ.get("CFX_SINGLE_CAP", "4000")),
     "fresh_repeat": 3,
     "eval_every": int(os.environ.get("CFX_EVAL_EVERY", "1500")),
     "seed": 13,
@@ -45,7 +46,6 @@ HIDDEN_RE = re.compile("[​‌‍⁠﻿­]")
 RAID_BASE_MODELS = {"gpt2", "mpt", "mistral", "gpt3", "cohere"}
 # formatting/noise attacks exist only on the AI side of RAID and would teach "noisy text = AI"
 RAID_ATTACKS = {"none", "paraphrase", "synonym"}
-HUMAN_CAP_PER_SOURCE = 15000
 
 
 def find(name: str) -> Path:
@@ -71,11 +71,12 @@ def load_mix() -> tuple[pd.DataFrame, pd.DataFrame]:
     frames: list[pd.DataFrame] = []
 
     pool = pd.read_parquet(find("pool_human.parquet"))
-    frames.append(pd.DataFrame({"text": pool["text"], "label": 0, "source": pool["source"], "generator": "human", "bucket": pool["bucket"]}))
+    pool_stratum = pool["source"].where(pool["source"] != "raid", "raid:" + pool["domain"])
+    frames.append(pd.DataFrame({"text": pool["text"], "label": 0, "source": pool["source"], "stratum": pool_stratum, "generator": "human", "bucket": pool["bucket"]}))
 
     try:
         human2 = pd.read_parquet(find("human2.parquet"))
-        frames.append(pd.DataFrame({"text": human2["text"], "label": 0, "source": human2["source"], "generator": "human", "bucket": human2["bucket"]}))
+        frames.append(pd.DataFrame({"text": human2["text"], "label": 0, "source": human2["source"], "stratum": human2["source"], "generator": "human", "bucket": human2["bucket"]}))
     except StopIteration:
         print("no human2.parquet attached")
 
@@ -84,10 +85,10 @@ def load_mix() -> tuple[pd.DataFrame, pd.DataFrame]:
     # base (non-chat) models mostly produce degenerate text; keep a third of them
     base = raid_ai["model"].isin(RAID_BASE_MODELS)
     raid_ai = pd.concat([raid_ai[~base], raid_ai[base].sample(frac=0.33, random_state=CONFIG["seed"])])
-    frames.append(pd.DataFrame({"text": raid_ai["generation"], "label": 1, "source": "raid", "generator": raid_ai["model"], "bucket": raid_ai["bucket"]}))
+    frames.append(pd.DataFrame({"text": raid_ai["generation"], "label": 1, "source": "raid", "stratum": "raid:" + raid_ai["domain"], "generator": raid_ai["model"], "bucket": raid_ai["bucket"]}))
 
     extra = pd.read_parquet(find("train_extra.parquet"))
-    frames.append(extra[["text", "label", "source", "generator", "bucket"]])
+    frames.append(extra[["text", "label", "source", "generator", "bucket"]].assign(stratum=extra["source"]))
 
     try:
         fresh = pd.read_parquet(find("fresh_train.parquet"))
@@ -95,7 +96,7 @@ def load_mix() -> tuple[pd.DataFrame, pd.DataFrame]:
         print("no fresh_train.parquet attached")
         fresh = pd.DataFrame({"text": [], "model": [], "job_id": []})
     fresh_bucket = fresh["job_id"].map(lambda k: 0.0 if bucket(k) < 0.9 else 0.82)
-    frames.append(pd.DataFrame({"text": fresh["text"], "label": 1, "source": "fresh", "generator": fresh["model"], "bucket": fresh_bucket}))
+    frames.append(pd.DataFrame({"text": fresh["text"], "label": 1, "source": "fresh", "stratum": "fresh", "generator": fresh["model"], "bucket": fresh_bucket}))
 
     data = pd.concat(frames, ignore_index=True).dropna(subset=["text"])
     data["text"] = data["text"].map(normalize)
@@ -105,15 +106,18 @@ def load_mix() -> tuple[pd.DataFrame, pd.DataFrame]:
     train = data[data["split"] == "train"]
     val = data[data["split"] == "val"]
 
-    # balance classes and cap the large old corpora so modern sources keep weight
-    fresh_train = train[train["source"] == "fresh"]
-    rest = train[train["source"] != "fresh"]
-    per_class = (CONFIG["train_size"] - len(fresh_train) * CONFIG["fresh_repeat"]) // 2
-    humans = rest[rest["label"] == 0].sample(frac=1, random_state=CONFIG["seed"]).groupby("source").head(HUMAN_CAP_PER_SOURCE)
-    ais = rest[rest["label"] == 1]
-    humans = humans.sample(min(len(humans), per_class + len(fresh_train) * CONFIG["fresh_repeat"]), random_state=CONFIG["seed"])
-    ais = ais.sample(min(len(ais), per_class), random_state=CONFIG["seed"])
-    train = pd.concat([humans, ais] + [fresh_train] * CONFIG["fresh_repeat"], ignore_index=True)
+    # Within every stratum that has both labels, both get the same count, so corpus style carries
+    # no label information. Single-label strata are capped to keep the overall classes close.
+    parts: list[pd.DataFrame] = []
+    for stratum, group in train.groupby("stratum"):
+        if stratum == "fresh":
+            parts += [group] * CONFIG["fresh_repeat"]
+        elif group["label"].nunique() == 2:
+            n = min(group["label"].value_counts().min(), CONFIG["mixed_cap"])
+            parts += [group[group["label"] == label].sample(n, random_state=CONFIG["seed"]) for label in (0, 1)]
+        else:
+            parts.append(group.sample(min(len(group), CONFIG["single_cap"]), random_state=CONFIG["seed"]))
+    train = pd.concat(parts, ignore_index=True)
     train = train.sample(frac=1, random_state=int(rng.integers(1e9))).reset_index(drop=True)
 
     val = val.sample(min(len(val), 6000), random_state=CONFIG["seed"]).reset_index(drop=True)
@@ -241,7 +245,8 @@ def main() -> None:
     optimizer = torch.optim.AdamW(groups, lr=CONFIG["lr"])
     scheduler = get_linear_schedule_with_warmup(optimizer, int(total_steps * CONFIG["warmup"]), total_steps)
     scaler = torch.amp.GradScaler()
-    criterion = nn.CrossEntropyLoss()
+    counts = train["label"].value_counts().reindex([0, 1]).to_numpy()
+    criterion = nn.CrossEntropyLoss(weight=torch.tensor(len(train) / (2 * counts), dtype=torch.float).cuda())
 
     val_texts = val["text"].tolist()
     val_labels = val["label"].to_numpy()
