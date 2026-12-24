@@ -1,3 +1,5 @@
+set dotenv-path := "../.env"
+
 proto_dir := "../proto"
 
 # List available recipes

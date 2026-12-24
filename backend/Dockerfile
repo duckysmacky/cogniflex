@@ -21,7 +21,7 @@ RUN for attempt in 1 2 3 4 5; do \
 COPY backend/src ./src
 RUN ./gradlew bootJar -x test --no-daemon
 
-FROM eclipse-temurin:25-jdk-jammy AS runner
+FROM eclipse-temurin:25-jre-jammy AS runner
 
 WORKDIR /app
 
