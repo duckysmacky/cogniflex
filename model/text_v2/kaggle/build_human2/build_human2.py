@@ -19,9 +19,12 @@ SOURCES: list[tuple[str, str, dict, str, int]] = [
     # (name, repo, load kwargs, text field, chunks)
     ("fineweb-2019", "HuggingFaceFW/fineweb", {"name": "CC-MAIN-2019-04", "split": "train"}, "text", 9000),
     ("fineweb-2021", "HuggingFaceFW/fineweb", {"name": "CC-MAIN-2021-04", "split": "train"}, "text", 9000),
-    ("cnn_dailymail", "abisee/cnn_dailymail", {"name": "3.0.0", "split": "train"}, "article", 5000),
+    ("cnn_dailymail", "abisee/cnn_dailymail", {"name": "3.0.0", "split": "train"}, "article", 8000),
+    ("xsum", "EdinburghNLP/xsum", {"split": "train"}, "document", 6000),
+    ("pubmed", "ccdv/pubmed-summarization", {"name": "document", "split": "train"}, "abstract", 5000),
+    ("arxiv-sum", "ccdv/arxiv-summarization", {"name": "document", "split": "train"}, "abstract", 3000),
     ("pg19", "emozilla/pg19", {"split": "train"}, "text", 3000),
-    ("wikipedia", "wikimedia/wikipedia", {"name": "20231101.en", "split": "train"}, "text", 6000),
+    ("wikipedia", "wikimedia/wikipedia", {"name": "20231101.en", "split": "train"}, "text", 8000),
     ("writingprompts", "euclaise/writingprompts", {"split": "train"}, "story", 3000),
     ("arxiv", "gfissore/arxiv-abstracts-2021", {"split": "train"}, "abstract", 3000),
 ]

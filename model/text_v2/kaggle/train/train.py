@@ -34,7 +34,7 @@ CONFIG = {
     "crop_prob": 0.5,
     "crop_words": (40, 320),
     "mixed_cap": 15000,
-    "single_cap": int(os.environ.get("CFX_SINGLE_CAP", "4000")),
+    "single_cap": int(os.environ.get("CFX_SINGLE_CAP", "6000")),
     "fresh_repeat": 3,
     "eval_every": int(os.environ.get("CFX_EVAL_EVERY", "1500")),
     "seed": 13,
