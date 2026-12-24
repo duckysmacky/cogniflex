@@ -6,8 +6,8 @@ Runs the Cogniflex detection models. The [backend](../backend/README.md) sends i
 
 | Content | Model | Hugging Face |
 |---|---|---|
-| Text | RoBERTa with a custom classification head, reads the first 512 tokens | [cogniflex/text-detector](https://huggingface.co/cogniflex/text-detector) |
-| Images | Two ResNet-18 models: one for pictures with a face, one for everything else | [cogniflex/image-detector](https://huggingface.co/cogniflex/image-detector) |
+| Text | DeBERTa-v3 with a custom classification head, reads the first 512 tokens | [cogniflex/litmus-text-en](https://huggingface.co/cogniflex/litmus-text-en) |
+| Images | Two ResNet-18 models: one for pictures with a face, one for everything else | [cogniflex/litmus-image](https://huggingface.co/cogniflex/litmus-image) |
 
 Video requests are answered with an `UNIMPLEMENTED` error.
 

@@ -6,11 +6,13 @@ Research workspace where the Cogniflex detection models are explored, trained an
 
 | Model | Architecture | Training data | Recorded result |
 |---|---|---|---|
-| [Text](https://huggingface.co/cogniflex/text-detector) | RoBERTa base with a custom head | [AI vs Human Text](https://www.kaggle.com/datasets/shanegerami/ai-vs-human-text), every 5th row (97,447 texts) | F1 0.994 |
-| [Images, general](https://huggingface.co/cogniflex/image-detector) | ResNet-18 | [Tiny GenImage](https://www.kaggle.com/datasets/yangsangtai/tiny-genimage) (24,000 images) | 93.1% accuracy |
-| [Images, faces](https://huggingface.co/cogniflex/image-detector) | ResNet-18 | [DeepDetect 2025](https://www.kaggle.com/datasets/ayushmandatta1/deepdetect-2025) (90,409 images) | 88.1% accuracy |
+| [Litmus Text (en)](https://huggingface.co/cogniflex/litmus-text-en) v1.0 | DeBERTa-v3 base with a custom head | Text detector v2 mix, 148,960 texts | Benchmark core AUROC 0.998, TPR 98.4% at 1% FPR |
+| [Litmus Text Lite (en)](https://huggingface.co/cogniflex/litmus-text-lite-en) v2.0 | RoBERTa base with a custom head | Text detector v2 mix, 148,960 texts | Benchmark core AUROC 0.998, TPR 97.1% at 1% FPR |
+| [Litmus Text Lite (en)](https://huggingface.co/cogniflex/litmus-text-lite-en/tree/v1.0) v1.0 | RoBERTa base with a custom head | [AI vs Human Text](https://www.kaggle.com/datasets/shanegerami/ai-vs-human-text), every 5th row (97,447 texts) | F1 0.994 in-distribution, benchmark core AUROC 0.786 |
+| [Images, general](https://huggingface.co/cogniflex/litmus-image) | ResNet-18 | [Tiny GenImage](https://www.kaggle.com/datasets/yangsangtai/tiny-genimage) (24,000 images) | 93.1% accuracy |
+| [Images, faces](https://huggingface.co/cogniflex/litmus-image) | ResNet-18 | [DeepDetect 2025](https://www.kaggle.com/datasets/ayushmandatta1/deepdetect-2025) (90,409 images) | 88.1% accuracy |
 
-Read these numbers with care. They were measured on held-out parts of the same datasets, which were also used to decide when to stop training. Results on other sources, languages and newer AI generators were not measured and are likely much lower. The model cards on Hugging Face have the full training details.
+The benchmark results come from the independent English benchmark described below. Read the other numbers with care: they were measured on held-out parts of the same datasets, which were also used to decide when to stop training. Results on other sources, languages and newer AI generators were not measured and are likely much lower. The model cards on Hugging Face have the full training details.
 
 There is no video model yet, only early experiments in `utils/video_utils/`.
 

@@ -23,7 +23,7 @@ from transformers import AutoConfig, AutoModel, AutoModelForCausalLM, AutoModelF
 OUTPUT = Path("/kaggle/working")
 REVISION = "3c6b2dc057695a310501f095296d306f5a898372"
 REPOS = {
-    "cogniflex": "cogniflex/text-detector",
+    "cogniflex": "cogniflex/litmus-text-lite-en",
     "fakespot": "fakespot-ai/roberta-base-ai-text-detection-v1",
     "hello_simpleai": "Hello-SimpleAI/chatgpt-detector-roberta",
     "desklib": "desklib/ai-text-detector-v1.01",
