@@ -198,7 +198,7 @@ def unsplash() -> None:
         if min(len(pools[t]) for t in (*TOPICS, "people")) >= 180:
             break
 
-    with ThreadPoolExecutor(1) as pool:  # OpenRouter reserves far more than the price per open request
+    with ThreadPoolExecutor(8) as pool:
         while len(seen) < 250:
             batch = []
             planned = counts.copy()
