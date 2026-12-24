@@ -6,8 +6,32 @@ BRANCH="${DEPLOY_BRANCH:-master}"
 REGISTRY="${REGISTRY:-}"
 REGISTRY_USERNAME="${REGISTRY_USERNAME:-}"
 REGISTRY_TOKEN="${REGISTRY_TOKEN:-}"
+
+read_env_value() {
+  local key="$1"
+  local env_file="$APP_DIR/.env"
+  local line value=""
+
+  [[ -f "$env_file" ]] || return 0
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line#"${line%%[![:space:]]*}"}"
+    [[ "$line" == "$key="* ]] || continue
+    value="${line#*=}"
+    value="${value%$'\r'}"
+    value="${value#\"}"
+    value="${value%\"}"
+    value="${value#\'}"
+    value="${value%\'}"
+  done < "$env_file"
+
+  printf '%s' "$value"
+}
+
+IMAGE_TAG="${IMAGE_TAG:-$(read_env_value IMAGE_TAG)}"
 IMAGE_TAG="${IMAGE_TAG:-latest}"
 export IMAGE_TAG
+
+HF_TOKEN="${HF_TOKEN:-$(read_env_value HF_TOKEN)}"
 
 log() {
   printf '[deploy] %s\n' "$1"
@@ -62,7 +86,7 @@ docker image prune -f
 
 log "Downloading models"
 # uv installs to ~/.local/bin, which non-interactive SSH shells may not search
-PATH="$HOME/.local/bin:$PATH" uv run inference/scripts/download_models.py
+PATH="$HOME/.local/bin:$PATH" HF_TOKEN="$HF_TOKEN" uv run inference/scripts/download_models.py
 
 log "Pulling images with tag '$IMAGE_TAG'"
 docker compose pull
