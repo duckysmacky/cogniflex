@@ -24,6 +24,8 @@ CANDIDATES = {
     "vit_base_patch16_siglip_384": 384,
     "vit_base_patch16_siglip_512": 512,
     "vit_pe_core_small_patch16_384": 384,
+    "vit_pe_core_small_patch16_384#224": 224,
+    "vit_pe_core_base_patch16_224": 224,
 }
 
 
@@ -33,7 +35,7 @@ def main() -> None:
     for name, size in CANDIDATES.items():
         try:
             arch = name.split("#")[0]
-            extra = {"img_size": size} if "dinov2" in arch else {}
+            extra = {"img_size": size} if arch.startswith("vit") else {}
             model = timm.create_model(arch, pretrained=False, num_classes=2, **extra).eval()
             image, times = torch.randn(1, 3, size, size), []
             with torch.inference_mode():
