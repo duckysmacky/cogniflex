@@ -7,8 +7,8 @@ app:
 
 models:
   image:
-    general_weights: weights/image/general.pth
-    faces_weights: weights/image/faces.pth
+    model_weights: weights/image/model.safetensors
+    model_config: weights/image/config.json
   text:
     model_weights: weights/text/model.safetensors
     model_dir: weights/text

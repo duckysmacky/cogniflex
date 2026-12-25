@@ -26,7 +26,7 @@ The service is the `cogniflex_inference` package in `src/`:
 - `proto.py` - stub generation into `generated/` (gitignored)
 - `server.py` - gRPC server setup and model loading
 - `grpc_service.py` - `AnalyzerServicer`, one method per RPC. `AnalyzeVideo` returns `UNIMPLEMENTED`
-- `detectors/` - model wrappers (`text.py`, `photo.py`); `preprocessing.py` - helpers
+- `detectors/` - model wrappers (`text.py`, `photo.py`)
 
 Outside the package: `scripts/` (model download, manual clients, latency benchmark) and `weights/`
 (only `models.json` and `.gitkeep` are committed).

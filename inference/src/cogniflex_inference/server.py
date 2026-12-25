@@ -11,7 +11,7 @@ import torch
 from cogniflex.inference import analyzer_pb2_grpc
 
 from cogniflex_inference.config import load_settings
-from cogniflex_inference.detectors.photo import MultitypePictureDetector
+from cogniflex_inference.detectors.photo import PhotoDetector
 from cogniflex_inference.grpc_service import AnalyzerServicer
 
 
@@ -83,15 +83,14 @@ def _preload_models(settings):
 
 
 def _load_photo_model(settings):
-    logging.info("Loading photo detection models...")
-    logging.info("  General: %s", settings.image_model.general_weights)
-    logging.info("  Faces:   %s", settings.image_model.faces_weights)
+    logging.info("Loading photo detection model...")
+    logging.info("  Model: %s", settings.image_model.model_weights)
 
-    detector = MultitypePictureDetector(
-        path_general=str(settings.image_model.general_weights),
-        path_faces=str(settings.image_model.faces_weights),
+    detector = PhotoDetector(
+        model_weights_path=str(settings.image_model.model_weights),
+        model_config_path=str(settings.image_model.model_config),
     )
-    logging.info("Photo models loaded successfully!")
+    logging.info("Photo model loaded successfully!")
     return detector
 
 

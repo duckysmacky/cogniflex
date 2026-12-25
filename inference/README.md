@@ -7,7 +7,7 @@ Runs the Cogniflex detection models. The [backend](../backend/README.md) sends i
 | Content | Model | Hugging Face |
 |---|---|---|
 | Text | DeBERTa-v3 with a custom classification head, reads the first 512 tokens | [cogniflex/litmus-text-en](https://huggingface.co/cogniflex/litmus-text-en) |
-| Images | Two ResNet-18 models: one for pictures with a face, one for everything else | [cogniflex/litmus-image](https://huggingface.co/cogniflex/litmus-image) |
+| Images | PE-Core ViT-B/16 with one output, sees the whole image resized to 224x224 | [cogniflex/litmus-image](https://huggingface.co/cogniflex/litmus-image) |
 
 Video requests are answered with an `UNIMPLEMENTED` error.
 
@@ -28,8 +28,6 @@ just test-photo path/to/image.jpg
 ```
 
 Run `just` to see all commands. `just docker` starts the service in Docker, where it is reachable only by the backend and not from your machine.
-
-If the server crashes on images with an OpenCL or ROCm error, turn off GPU use in OpenCV: `OPENCV_OPENCL_RUNTIME=disabled just run`.
 
 ## Configuration
 
