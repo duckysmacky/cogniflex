@@ -205,17 +205,6 @@ def load_models() -> tuple[Callable, dict[str, Callable]]:
     del state
     vit.eval().to(device)
 
-    path = snapshot_download(SMAUG[0], revision=SMAUG[1], ignore_patterns="*.py")
-    # T4 lacks native BF16 and Smaug is unstable in FP16.
-    smaugs = [SentenceTransformer(
-        path, device=f"cuda:{gpu}", local_files_only=True, trust_remote_code=False,
-        config_kwargs={"audio_config": None}, model_kwargs={"torch_dtype": torch.float32},
-    ) for gpu in (0, 1)]
-    for smaug in smaugs:
-        processor = smaug[0].processor.image_processor
-        processor.max_soft_tokens = processor.image_seq_length = 140
-    split = ThreadPoolExecutor(2)
-
     use_half = None
 
     @torch.inference_mode()
@@ -233,6 +222,21 @@ def load_models() -> tuple[Callable, dict[str, Callable]]:
             return reference.tolist()
         return scores.tolist()
 
+    scorers["commfor"] = score_commfor
+    if "smaug" not in DETECTORS:
+        return preprocess, scorers
+
+    path = snapshot_download(SMAUG[0], revision=SMAUG[1], ignore_patterns="*.py")
+    # T4 lacks native BF16 and Smaug is unstable in FP16.
+    smaugs = [SentenceTransformer(
+        path, device=f"cuda:{gpu}", local_files_only=True, trust_remote_code=False,
+        config_kwargs={"audio_config": None}, model_kwargs={"torch_dtype": torch.float32},
+    ) for gpu in (0, 1)]
+    for smaug in smaugs:
+        processor = smaug[0].processor.image_processor
+        processor.max_soft_tokens = processor.image_seq_length = 140
+    split = ThreadPoolExecutor(2)
+
     @torch.inference_mode()
     def smaug_logits(smaug: Any, group: list[list[Image.Image]]) -> list[float]:
         crops = [{"image": crop} for item in group for crop in item]
@@ -244,7 +248,7 @@ def load_models() -> tuple[Callable, dict[str, Callable]]:
         jobs = [split.submit(smaug_logits, model, part) for model, part in zip(smaugs, (inputs[:half], inputs[half:])) if part]
         return [score for job in jobs for score in job.result()]
 
-    return preprocess, scorers | {"commfor": score_commfor, "smaug": score_smaug}
+    return preprocess, scorers | {"smaug": score_smaug}
 
 
 def views_from_env(key: str, default: str) -> list[str]:

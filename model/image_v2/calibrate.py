@@ -15,6 +15,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import roc_auc_score
 
 HEADLINE = ["core", "wild", "social", "fresh"]
+MAX_LOGIT = 12  # float32 probabilities are too coarse to recover larger logits
 
 
 def logit(p: np.ndarray) -> np.ndarray:
@@ -55,6 +56,8 @@ def main() -> None:
     rows = rows[rows["slice"].isin(HEADLINE)].reset_index(drop=True)
 
     exported = logit(rows[column].to_numpy())
+    if np.abs(exported).max() > MAX_LOGIT:
+        raise SystemExit("Some scores are saturated, so their logits are lost. Export logits before calibrating this run.")
     public = ~rows["private"].to_numpy()
     fit = LogisticRegression(class_weight="balanced").fit(exported[public, None], rows["label"][public])
     scale, bias = float(fit.coef_[0, 0]), float(fit.intercept_[0])

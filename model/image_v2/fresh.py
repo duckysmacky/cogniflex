@@ -339,7 +339,8 @@ def produce() -> None:
         failed = Counter(row["generator"] for row in rows if not row["paired_real"])
         remaining = CAP - spent()
         batch = []
-        for model in sorted(MODELS, key=prices.get):
+        # A failed probe has no usable price, so its model is skipped.
+        for model in sorted(filter(prices.get, MODELS), key=prices.get):
             reserve = Decimal(str(prices[model])) * Decimal("1.2")
             need = 0 if failed[model] >= 7 else 15 - paired[model]
             for photo in islice(photos, max(0, min(need, 8 - len(batch), int(remaining / reserve)))):

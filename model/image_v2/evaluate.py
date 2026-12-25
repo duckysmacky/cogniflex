@@ -20,13 +20,12 @@ HEADLINE = ("core", "wild", "social", "fresh")
 
 
 def load_scores(paths: list[Path]) -> pd.DataFrame:
-    merged = None
-    for path in paths:
-        frame = pd.read_parquet(path)
-        frame = frame[["id", "view"] + [c for c in frame if c.startswith("p_")]]
-        merged = frame if merged is None else merged.merge(frame, on=["id", "view"], how="outer")
-    assert merged is not None and not merged.duplicated(["id", "view"]).any()
-    return merged
+    """Combine files with different detectors and files with different rows of the same detector."""
+    frames = [pd.read_parquet(path) for path in paths]
+    scores = pd.concat([f[["id", "view"] + [c for c in f if c.startswith("p_")]] for f in frames]).groupby(["id", "view"])
+    if (scores.count() > 1).any(axis=None):
+        raise ValueError("Two score files have the same detector, image and view")
+    return scores.first().reset_index()
 
 
 def slice_rows(frame: pd.DataFrame, column: str, faces: pd.Series | None) -> list[dict]:
