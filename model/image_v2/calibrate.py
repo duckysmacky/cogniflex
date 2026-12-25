@@ -1,7 +1,8 @@
 """Calibrate a trained image detector on the public part of the benchmark and check it on the private part.
 
-The scale and bias come from a logistic regression on the model's logit. The bias is then lowered so that a
-score of 0.5 flags --target-fpr of the public real images. With --write, both go into the run's config.json.
+The scale and bias come from a logistic regression on the model's logit, with both classes weighted equally.
+--target-fpr lowers the bias so that a score of 0.5 flags that share of the public real images. With --write, both
+go into the run's config.json.
 """
 
 import argparse
@@ -42,7 +43,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--meta", type=Path, required=True, help="benchmark metadata parquet")
     parser.add_argument("--run", type=Path, required=True, help="folder with config.json and bench_scores.parquet")
-    parser.add_argument("--target-fpr", type=float, default=0.05)
+    parser.add_argument("--target-fpr", type=float, default=1.0)
     parser.add_argument("--write", action="store_true")
     args = parser.parse_args()
 

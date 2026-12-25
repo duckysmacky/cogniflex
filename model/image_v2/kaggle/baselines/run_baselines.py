@@ -1,4 +1,4 @@
-"""Score the image benchmark with litmus-image v1, Smaug and Community Forensics (push with `gpu with:../views.py`)."""
+"""Score the image benchmark with sienna-image v1.0, Smaug and Community Forensics (push with `gpu with:../views.py`)."""
 
 import hashlib
 import io
@@ -25,7 +25,7 @@ from PIL import Image, ImageOps
 
 from views import VIEWS, make_view
 
-LITMUS = "cogniflex/litmus-image", "81e0351585d8dbd9028aeb2562d0efeb71d282bf"
+LITMUS = "cogniflex/sienna-image", "81e0351585d8dbd9028aeb2562d0efeb71d282bf"
 SMAUG = "abacusai/Smaug-AI-Image-Detector", "c7c95951e04a87b884a4ad479401b1128c3903bd"
 COMMFOR = "OwensLab/commfor-model-384", "6076002bf0d9dd37537f965ee2f06f826c333b61"
 YUNET = "opencv/face_detection_yunet", "3cc26e7f1014a5ee5d74a42acee58bafc9d0a310"
