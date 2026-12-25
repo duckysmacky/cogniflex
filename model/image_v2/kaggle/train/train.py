@@ -28,7 +28,7 @@ import pyarrow.parquet as pq
 import timm
 import torch
 import torch.nn.functional as F
-from PIL import Image
+from PIL import Image, ImageEnhance
 from safetensors.torch import save_file
 from sklearn.metrics import roc_auc_score
 from timm.optim import param_groups_layer_decay
@@ -50,6 +50,8 @@ EPOCHS = float(setting("EPOCHS", "2"))
 BATCH = int(setting("BATCH", "64"))
 LR = float(setting("LR", "1e-4"))
 LAYER_DECAY = float(setting("LAYER_DECAY", "0.8"))
+BALANCE = float(setting("BALANCE", "0.25"))  # 0 weighs every source equally, 1 by its size
+COLOR = float(setting("COLOR", "0"))  # strength of the random brightness, contrast and saturation changes
 MAX_MINUTES = float(setting("MAX_MINUTES", "150"))
 INPUT = Path(setting("INPUT", "/kaggle/input"))
 OUT = Path(setting("OUT", "/kaggle/working")) / setting("NAME", "")
@@ -114,6 +116,13 @@ def to_inputs(image: Image.Image, rng: random.Random | None) -> torch.Tensor:
     return torch.from_numpy(np.stack([np.asarray(t) for t in tiles]).copy()).permute(0, 3, 1, 2)
 
 
+def recolor(image: Image.Image, rng: random.Random) -> Image.Image:
+    """Photo-editor style changes, so that color grading does not tell the classes apart."""
+    for enhancer in (ImageEnhance.Brightness, ImageEnhance.Contrast, ImageEnhance.Color) if COLOR else ():
+        image = enhancer(image).enhance(rng.uniform(1 - COLOR, 1 + COLOR))
+    return image
+
+
 class Pool(Dataset):
     def __init__(self, frame: pd.DataFrame, train: bool) -> None:
         self.train = train
@@ -133,6 +142,7 @@ class Pool(Dataset):
         if self.train:
             rng = random.Random(torch.randint(2**62, (1,)).item())
             image = image.transpose(Image.FLIP_LEFT_RIGHT) if rng.random() < 0.5 else image
+            image = recolor(image, rng) if rng.random() < 0.8 else image
         return to_inputs(image, rng), int(self.labels[i]), i
 
 
@@ -187,11 +197,11 @@ def predict(model: torch.nn.Module, dataset: Dataset) -> np.ndarray:
 
 
 def sample_weights(frame: pd.DataFrame) -> torch.Tensor:
-    """Half real, half AI. Inside a class a stratum weighs by the square root of its size, so no source dominates."""
+    """Half real, half AI. Inside a class BALANCE keeps the large sources from dominating."""
     source = frame["source"].str.replace(r"^pd12m.*", "pd12m", regex=True)  # hundreds of museums: one stratum
     stratum = source + "/" + frame["generator"].where(source != "commfor", "")  # same for its many small models
     size = stratum.map(stratum.value_counts())
-    weight = 1 / np.sqrt(size)
+    weight = size ** (BALANCE - 1)
     weight = weight / weight.groupby(frame["label"]).transform("sum")
     return torch.tensor(weight.to_numpy(), dtype=torch.double)
 
