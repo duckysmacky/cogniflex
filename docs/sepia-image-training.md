@@ -1,19 +1,29 @@
-# Litmus Image: training report and playbook
+# Sepia Image: training report and playbook
 
-How the image detector `litmus-image` v2.0 was built: data, benchmark, training, results, what went wrong and
-how to continue. Code is in `model/image_v2/`. Work done in December 2026.
+How the image detectors `sepia-image` v1.0 and `sepia-image-lite` v1.0 were built, and how the original image model,
+now `sienna-image`, was retrained: data, benchmark, training, results, what went wrong and how to continue.
+Code is in `model/image_v2/`. Work done in December 2026.
 
 ## Released artifacts
 
 | Artifact | What | Pin |
 |---|---|---|
-| [cogniflex/litmus-image](https://huggingface.co/cogniflex/litmus-image) `v2.0` | PE-Core ViT-B/16 detector, used by the service | set in `inference/weights/models.json` |
-| `litmus-image` `v1.0` | The original pair of ResNet-18 models | `4632dbe` (old tag `v1` = `81e0351`) |
-| Kaggle `duckysmacky/cfx-img-bench-*` (private) | Benchmark: `core`, `wild`, `sofake`, `misc` kernels and the `fresh` dataset | - |
+| [cogniflex/sepia-image](https://huggingface.co/cogniflex/sepia-image) `v1.0` | PE-Core ViT-B/16 detector, used by the service | `a3b69be` (pinned in `inference/weights/models.json`) |
+| [cogniflex/sepia-image-lite](https://huggingface.co/cogniflex/sepia-image-lite) `v1.0` | PE-Core ViT-S/16 detector, three times faster | `ce4e40d` |
+| [cogniflex/sienna-image](https://huggingface.co/cogniflex/sienna-image) `v2.0` | ResNet-18 retrained on the same data, smallest and least accurate | `bc74a06` |
+| [cogniflex/sienna-image](https://huggingface.co/cogniflex/sienna-image) `v1.0` | The original pair of ResNet-18 models, published as `litmus-image` before | `4632dbe` (old tag `v1` = `81e0351`) |
+| [cogniflex/sepia-image-bench](https://huggingface.co/datasets/cogniflex/sepia-image-bench) | Public 80% of the benchmark as a list, scores and result tables | - |
+| [cogniflex/sepia-image-generations](https://huggingface.co/datasets/cogniflex/sepia-image-generations) | 232 generated images of the public `fresh` slice | - |
+| [cogniflex/sepia-image-train](https://huggingface.co/datasets/cogniflex/sepia-image-train) | List of the 147,996 training and validation images | - |
+| Kaggle `duckysmacky/cfx-img-bench-*` (private) | Full benchmark with images: `core`, `wild`, `sofake`, `misc` kernels and the `fresh` dataset | - |
 | Kaggle `duckysmacky/cfx-img-train-*`, `cfx-img-render-*` (private) | Training pool and its pre-rendered variants | - |
 
-Model weights are Apache-2.0. The benchmark is not published: several of its sources are non-commercial or
-have unclear image rights.
+Model weights are Apache-2.0. The benchmark images are not published, because several sources are non-commercial or
+have unclear image rights. The Unsplash terms forbid publishing any part of their data, so their descriptions are left out too.
+
+**Naming.** `litmus` is the text family, `sepia` the image family. `-lite` means smaller and faster. `sienna-image` is the ResNet-18
+line, kept as a small baseline. A new architecture gets a new name, new weights for the same architecture get a new version.
+The old names `litmus-image` and `image-detector` redirect to `sienna-image`, so never create a repo with those names.
 
 ## Starting point
 
@@ -90,8 +100,8 @@ All 16,616 headline images, `norm` view, AUROC unless noted. FPR and TPR at 0.5 
 
 | Run | Change | AUROC | TPR@1% | TPR@5% | FPR | TPR | Fresh |
 |---|---|---|---|---|---|---|---|
-| litmus-image v1 | - | 0.588 | 0.033 | 0.106 | 0.169 | 0.263 | 0.565 |
-| resnet18* | v1 architecture on the new data | 0.864 | 0.246 | 0.519 | 0.290 | 0.850 | 0.714 |
+| sienna-image v1.0 | - | 0.588 | 0.033 | 0.106 | 0.169 | 0.263 | 0.565 |
+| resnet18 | v1 architecture on the round 1 data | 0.874 | 0.311 | 0.551 | 0.281 | 0.851 | 0.714 |
 | convnext_t | ConvNeXt-T 384 | 0.916 | 0.389 | 0.692 | - | - | 0.749 |
 | pe_crop | PE-Core-S 384, native-resolution crops | 0.938 | 0.585 | 0.769 | - | - | 0.764 |
 | pe_squash | PE-Core-S 384, whole image | 0.938 | 0.509 | 0.774 | 0.198 | 0.909 | 0.800 |
@@ -106,14 +116,14 @@ All 16,616 headline images, `norm` view, AUROC unless noted. FPR and TPR at 0.5 
 | pe_b224 | PE-Core-B 224, same data | 0.956 | 0.679 | 0.820 | 0.121 | 0.902 | 0.856 |
 | siglip_b384 | SigLIP2-B 384, same data | 0.955 | 0.607 | 0.829 | 0.142 | 0.913 | 0.821 |
 | **pe_b224_long** | pe_b224 for 2.5 epochs instead of 1.5 | **0.959** | 0.662 | **0.836** | **0.113** | 0.905 | 0.854 |
-| pe_s224 | PE-Core-S at 224, 2.5 epochs, lite candidate | 0.938 | 0.519 | 0.771 | 0.164 | 0.893 | 0.796 |
-
-\* scored on a fixed sample of 6,097 images.
+| **pe_s224** | PE-Core-S at 224, 2.5 epochs | 0.938 | 0.519 | 0.771 | 0.164 | 0.893 | 0.796 |
+| sienna | ResNet-18 on the final data, 2.5 epochs | 0.881 | 0.282 | 0.570 | - | - | 0.731 |
+| **sienna_long** | same, 5 epochs | 0.888 | 0.332 | 0.583 | 0.196 | 0.815 | 0.740 |
 
 What each step taught:
 
-1. **The data was the bigger problem, not ResNet-18.** The same architecture went from 0.588 to 0.864 on new data.
-   Stronger pretrained backbones added another 0.09.
+1. **The data was the bigger problem, not ResNet-18.** The same architecture went from 0.588 to 0.874 on new data.
+   Stronger pretrained backbones and more varied data added the rest.
 2. **The face split is not worth keeping.** On core images with a face, v1's face model does beat its general model
    (0.711 vs 0.546), but one PE model reaches 0.94 there without routing. It also removes OpenCV from the service.
 3. **Validation says almost nothing.** Every run has validation AUROC near 0.999 while the benchmark shows 0.94-0.96.
@@ -124,27 +134,30 @@ What each step taught:
 5. **The whole image beats native-resolution crops** on new generators (0.800 vs 0.764 on fresh), and is one forward pass.
 6. **Ensembles add little.** The best pair reaches 0.961 and four models 0.962, for two and four times the CPU time.
 7. **Training longer still helped a little** (0.956 to 0.959), with nearly the same fresh result.
+8. **ResNet-18 is at its limit.** The final data and more than three times the training only moved it from 0.874 to 0.888, while the
+   bigger backbones reach 0.94-0.96 on the same data.
 
 ## Final results
 
-`litmus-image` v2.0 is `pe_b224_long`. `pe_s224` is the lite candidate.
+`sepia-image` v1.0 is `pe_b224_long`, `sepia-image-lite` v1.0 is `pe_s224`, `sienna-image` v2.0 is `sienna_long`.
 
-| | litmus-image v2.0 | lite candidate | v1.0 | Smaug* | CommFor* |
-|---|---|---|---|---|---|
-| Headline AUROC | 0.959 | 0.938 | 0.588 | 0.902 | 0.819 |
-| TPR at 1% FPR | 0.662 | 0.519 | 0.033 | 0.573 | - |
-| TPR at 5% FPR | 0.836 | 0.771 | 0.106 | 0.733 | - |
-| Core AUROC | 0.973 | 0.954 | 0.610 | - | - |
-| Wild AUROC | 0.955 | 0.938 | 0.538 | - | - |
-| Social AUROC | 0.951 | 0.926 | 0.605 | - | - |
-| Fresh AUROC | 0.854 | 0.796 | 0.565 | 0.806 | 0.594 |
-| Untouched files, AUROC | 0.966 | 0.943 | 0.624 | - | - |
-| CPU p50, forward pass, 2 threads | 315 ms | 96 ms | 45 ms | - | - |
-| fp16 size | 186 MB | 47 MB | 90 MB (fp32) | - | - |
+| | sepia-image | sepia-image-lite | sienna-image v2.0 | sienna-image v1.0 | Smaug* | CommFor |
+|---|---|---|---|---|---|---|
+| Headline AUROC | 0.959 | 0.938 | 0.888 | 0.588 | 0.902 | 0.833 |
+| TPR at 1% FPR | 0.662 | 0.519 | 0.332 | 0.033 | 0.573 | 0.297 |
+| TPR at 5% FPR | 0.836 | 0.771 | 0.583 | 0.106 | 0.733 | 0.475 |
+| Core AUROC | 0.973 | 0.954 | 0.909 | 0.610 | 0.901 | 0.882 |
+| Wild AUROC | 0.955 | 0.938 | 0.899 | 0.538 | 0.938 | 0.743 |
+| Social AUROC | 0.951 | 0.926 | 0.859 | 0.605 | 0.900 | 0.845 |
+| Fresh AUROC | 0.854 | 0.796 | 0.740 | 0.565 | 0.806 | 0.594 |
+| Untouched files, AUROC | 0.966 | 0.943 | 0.891 | 0.624 | - | - |
+| CPU p50, forward pass, 2 threads | 315 ms | 96 ms | 45 ms | 45 ms | - | - |
+| fp16 size | 186 MB | 47 MB | 22 MB | 90 MB (fp32) | - | - |
 
-\* the best public detectors tested, on a fixed sample of 6,097 images (fresh: all 562). CommFor is Community Forensics.
+\* scored on a fixed sample of 6,097 images (fresh: all 562), where `sepia-image` reaches 0.953. Smaug and CommFor (Community
+Forensics) are the best public detectors tested.
 
-v1 latency leaves out its face detector. The robustness views stay within 0.952-0.961 for v2.0. The service code scored all
+v1 latency leaves out its face detector. The robustness views stay within 0.952-0.961 for `sepia-image`. The service code scored all
 20,243 original benchmark files without a failure, and the gRPC server answers in about 0.42 s per image.
 
 ### Operating point
@@ -153,13 +166,14 @@ v1 latency leaves out its face detector. The robustness views stay within 0.952-
 
 | Setting | FPR, untouched files | TPR, untouched files | FPR, `norm` | TPR, `norm` | AI confidence |
 |---|---|---|---|---|---|
-| balanced (real and AI equally likely) | 9.0% | 91.1% | 10.6% | 90.5% | up to 0.94 |
-| **strict** (`--target-fpr 0.05`) | 3.9% | 83.9% | 4.8% | 83.7% | 0.5-0.68 |
-| v1.0, at 0.5 on all rows | 8.5% | 22.3% | 16.9% | 26.3% | - |
+| **balanced** (real and AI equally likely) | 9.0% | 91.1% | 10.6% | 90.5% | up to 0.94 |
+| strict (`--target-fpr 0.05`) | 3.9% | 83.9% | 4.8% | 83.7% | 0.5-0.68 |
+| `sienna-image` v1.0, at 0.5 on all rows | 8.5% | 22.3% | 16.9% | 26.3% | - |
 
-The extension shows a verdict on every image, so a wrong "AI" on a real photo is the worst error and strict is the default.
-Its scores are honest if about 12% of the images are AI. That caps AI confidence near 0.68, because the logits saturate:
-obvious and less obvious AI images get almost the same score. `--target-fpr 1` gives the balanced setting.
+The released models use balanced. If 1 in 5 images is AI, about 7 in 10 "AI" verdicts of `sepia-image` are right.
+Strict fits better once static image rules exist, because they can catch AI images that a strict model misses. Its scores assume
+that about 12% of the images are AI. That caps AI confidence near 0.68, because the logits saturate: obvious and less obvious AI
+images get almost the same score. Only `logit_bias` changes: for `sepia-image` it goes from -0.154 to -2.123.
 
 ### Known weaknesses
 
@@ -206,13 +220,13 @@ python push.py train/train.py cfx-img-run-x gpu "CFX_RUNS=NAME=pe_b224,ARCH=vit_
 
 # evaluate, calibrate, check the service code on the original files
 python ../evaluate.py --help
-python ../calibrate.py --meta meta.parquet --run runs/pe_b224 --write
+python ../calibrate.py --meta meta.parquet --run runs/pe_b224 --write   # --target-fpr 0.05 for strict
 python push.py serve_check/serve_check.py cfx-img-serve-check CFX_MODEL=pe_b224 CFX_SHARD=0/6 \
     with:../../../inference/src/cogniflex_inference/detectors/photo.py kernel:<owner>/cfx-img-run-x ...
 python push.py latency/latency.py cfx-img-latency
 ```
 
-**Shipping:** upload `model.safetensors`, `config.json` and the card to the HF repo, tag it, set the commit SHA in
+**Shipping:** `python release.py <run> <folder>` writes the files to upload. Add the card, upload and tag them, set the commit SHA in
 `inference/weights/models.json`, update the model tables, then start the service and send test images.
 
 ## Next steps

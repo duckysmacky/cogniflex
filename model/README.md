@@ -9,9 +9,10 @@ Research workspace where the Cogniflex detection models are explored, trained an
 | [Litmus Text (en)](https://huggingface.co/cogniflex/litmus-text-en) v1.0 | DeBERTa-v3 base with a custom head | Text detector v2 mix, 148,960 texts | Benchmark core AUROC 0.998, TPR 98.4% at 1% FPR |
 | [Litmus Text Lite (en)](https://huggingface.co/cogniflex/litmus-text-lite-en) v2.0 | RoBERTa base with a custom head | Text detector v2 mix, 148,960 texts | Benchmark core AUROC 0.998, TPR 97.1% at 1% FPR |
 | [Litmus Text Lite (en)](https://huggingface.co/cogniflex/litmus-text-lite-en/tree/v1.0) v1.0 | RoBERTa base with a custom head | [AI vs Human Text](https://www.kaggle.com/datasets/shanegerami/ai-vs-human-text), every 5th row (97,447 texts) | F1 0.994 in-distribution, benchmark core AUROC 0.786 |
-| [Litmus Image](https://huggingface.co/cogniflex/litmus-image) v2.0 | PE-Core ViT-B/16, whole image at 224x224 | Image detector v2 pool, about 142,000 images | Benchmark AUROC 0.959, TPR 83.6% at 5% FPR |
-| [Litmus Image](https://huggingface.co/cogniflex/litmus-image/tree/v1.0) v1.0, general | ResNet-18 | [Tiny GenImage](https://www.kaggle.com/datasets/yangsangtai/tiny-genimage) (24,000 images) | 93.1% accuracy in-distribution |
-| [Litmus Image](https://huggingface.co/cogniflex/litmus-image/tree/v1.0) v1.0, faces | ResNet-18 | [DeepDetect 2025](https://www.kaggle.com/datasets/ayushmandatta1/deepdetect-2025) (90,409 images) | 88.1% accuracy in-distribution; both together: benchmark AUROC 0.588 |
+| [Sepia Image](https://huggingface.co/cogniflex/sepia-image) v1.0 | PE-Core ViT-B/16, whole image at 224x224 | Image detector v2 pool, about 142,000 images | Benchmark AUROC 0.959, TPR 83.6% at 5% FPR |
+| [Sepia Image Lite](https://huggingface.co/cogniflex/sepia-image-lite) v1.0 | PE-Core ViT-S/16, whole image at 224x224 | Image detector v2 pool, about 142,000 images | Benchmark AUROC 0.938, TPR 77.1% at 5% FPR |
+| [Sienna Image](https://huggingface.co/cogniflex/sienna-image) v2.0 | ResNet-18, whole image at 224x224 | Image detector v2 pool, about 142,000 images | Benchmark AUROC 0.888, TPR 58.3% at 5% FPR |
+| [Sienna Image](https://huggingface.co/cogniflex/sienna-image/tree/v1.0) v1.0 | Two ResNet-18, for images with and without a face | [Tiny GenImage](https://www.kaggle.com/datasets/yangsangtai/tiny-genimage) (24,000 images) and [DeepDetect 2025](https://www.kaggle.com/datasets/ayushmandatta1/deepdetect-2025) (90,409 images) | 93.1% and 88.1% accuracy in-distribution, benchmark AUROC 0.588 |
 
 The benchmark results come from the independent text and image benchmarks described below. Read the other numbers with care: they were measured on held-out parts of the same datasets, which were also used to decide when to stop training. Results on other sources, languages and newer AI generators were not measured and are likely much lower. The model cards on Hugging Face have the full training details.
 
@@ -59,7 +60,7 @@ Text is whitespace-flattened before tokenization, in training and in the inferen
 
 ## Image detector v2
 
-Built and evaluated with the scripts in `image_v2/`. Heavy steps run as private Kaggle kernels, pushed with `image_v2/kaggle/push.py`; local work files live outside the repo. Steps, results and lessons are in [docs/litmus-image-training.md](../docs/litmus-image-training.md).
+Built and evaluated with the scripts in `image_v2/`. Heavy steps run as private Kaggle kernels, pushed with `image_v2/kaggle/push.py`; local work files live outside the repo. Steps, results and lessons are in [docs/sepia-image-training.md](../docs/sepia-image-training.md).
 
 | Dataset | Use | License |
 |---|---|---|
