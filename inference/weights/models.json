@@ -4,7 +4,7 @@
     "revision": "906c562484fe409d5f33a8f6f032a5f60756c71b"
   },
   "image": {
-    "repo": "cogniflex/litmus-image",
-    "revision": "81e0351585d8dbd9028aeb2562d0efeb71d282bf"
+    "repo": "cogniflex/sepia-image",
+    "revision": "a3b69beb54a6862de12ed6f9a7e6699fc3d02b06"
   }
 }

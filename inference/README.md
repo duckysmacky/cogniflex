@@ -7,7 +7,7 @@ Runs the Cogniflex detection models. The [backend](../backend/README.md) sends i
 | Content | Model | Hugging Face |
 |---|---|---|
 | Text | DeBERTa-v3 with a custom classification head, reads the first 512 tokens | [cogniflex/litmus-text-en](https://huggingface.co/cogniflex/litmus-text-en) |
-| Images | PE-Core ViT-B/16 with one output, sees the whole image resized to 224x224 | [cogniflex/litmus-image](https://huggingface.co/cogniflex/litmus-image) |
+| Images | PE-Core ViT-B/16 with one output, sees the whole image resized to 224x224 | [cogniflex/sepia-image](https://huggingface.co/cogniflex/sepia-image) |
 
 Video requests are answered with an `UNIMPLEMENTED` error.
 
@@ -16,7 +16,7 @@ Video requests are answered with an `UNIMPLEMENTED` error.
 ```bash
 cd inference
 just sync                    # install dependencies
-just download-models         # download the models into weights/, about 330 MB
+just download-models         # download the models into weights/, about 560 MB
 just run                     # start the server on port 50051
 ```
 
