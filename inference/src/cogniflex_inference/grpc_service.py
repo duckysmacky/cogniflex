@@ -7,7 +7,7 @@ import grpc
 from cogniflex.inference import analyzer_pb2, analyzer_pb2_grpc
 
 if TYPE_CHECKING:
-    from cogniflex_inference.detectors.photo import MultitypePictureDetector
+    from cogniflex_inference.detectors.photo import PhotoDetector
     from cogniflex_inference.detectors.text import TextDetector
 
 VIDEO_UNSUPPORTED_DETAILS = "Video analysis is not supported yet"
@@ -16,7 +16,7 @@ VIDEO_UNSUPPORTED_DETAILS = "Video analysis is not supported yet"
 class AnalyzerServicer(analyzer_pb2_grpc.AnalyzerServicer):
     def __init__(
         self,
-        photo_detector: "MultitypePictureDetector",
+        photo_detector: "PhotoDetector",
         text_detector: "TextDetector",
         max_concurrent_photo: int = 1,
         max_concurrent_text: int = 1,
@@ -123,7 +123,7 @@ def _set_internal_error(
     start_time: float,
     error: Exception,
 ) -> None:
-    # Exception messages from tokenizers/PIL/OpenCV may embed request content,
+    # Exception messages from tokenizers/PIL may embed request content,
     # so only the exception type is logged and the client gets a generic detail.
     elapsed = time.time() - start_time
     logging.error(

@@ -18,8 +18,8 @@ class GrpcSettings:
 
 @dataclass(frozen=True)
 class ImageModelSettings:
-    general_weights: Path
-    faces_weights: Path
+    model_weights: Path
+    model_config: Path
 
 
 @dataclass(frozen=True)
@@ -76,8 +76,8 @@ def load_settings(service_root: Path, project_root: Path) -> Settings:
             max_concurrent_photo=int(config["app"].get("max_concurrent_photo", 4)),
         ),
         image_model=ImageModelSettings(
-            general_weights=_resolve_service_path(service_root, image_config["general_weights"]),
-            faces_weights=_resolve_service_path(service_root, image_config["faces_weights"]),
+            model_weights=_resolve_service_path(service_root, image_config["model_weights"]),
+            model_config=_resolve_service_path(service_root, image_config["model_config"]),
         ),
         text_model=TextModelSettings(
             model_weights=_resolve_service_path(service_root, text_config["model_weights"]),

@@ -27,13 +27,8 @@ Takes `string text`. A fine-tuned RoBERTa model classifies the first 512 tokens,
 
 ### AnalyzePhoto
 
-Takes `bytes image_data` with an encoded image. An OpenCV face detector picks one of two ResNet-18
-models, which then classifies the whole image:
-
-| Weights | Used when |
-|---|---|
-| `general.pth` | No face is found |
-| `faces.pth` | A face is found |
+Takes `bytes image_data` with an encoded image. One vision transformer classifies the whole image,
+resized to a square. Transparent areas are filled with white.
 
 ### AnalyzeVideo
 
