@@ -10,6 +10,7 @@ import json
 import multiprocessing
 import os
 import re
+import signal
 import subprocess
 import sys
 import urllib.request
@@ -114,12 +115,19 @@ def pd12m_photos() -> Iterator[dict]:
 def render_svg(row: dict) -> dict | str:
     import cairosvg
 
+    def give_up(*_: object) -> None:
+        raise TimeoutError("slow drawing")
+
+    signal.signal(signal.SIGALRM, give_up)
+    signal.alarm(15)
     try:
         svg = row["svg_content"].encode()
         png = cairosvg.svg2png(bytestring=svg, output_width=1024, background_color="white")
         return finish(Row("clipart", "train", 0, "clipart", id=str(digest(row["page_url"]) % 10**12)), png, shrink)
     except Exception as error:
         return repr(error)[:60]
+    finally:
+        signal.alarm(0)
 
 
 def clipart(count: int) -> Iterator[dict]:
@@ -132,12 +140,14 @@ def clipart(count: int) -> Iterator[dict]:
         with fs.open(f"datasets/{CLIPART}@{CLIPART_REVISION}/openclipart_{index:02d}.jsonl.zst") as handle:
             for line in io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(handle), "utf-8"):
                 r = json.loads(line)
-                if r["license"] == "CC0" and r["date_created"][:4] < "2022" and 20_000 < len(r["svg_content"]) < 1_000_000:
+                if r["license"] == "CC0" and r["date_created"][:4] < "2022" and 20_000 < len(r["svg_content"]) < 300_000:
                     rows.append({"page_url": r["page_url"], "svg_content": r["svg_content"]})
     rows = sorted(rows, key=lambda r: digest(r["page_url"]))[: round(count * SCALE)]
     rejected: Counter[str] = Counter()
     with multiprocessing.Pool() as pool:
-        for record in pool.imap(render_svg, rows, chunksize=8):
+        for done, record in enumerate(pool.imap(render_svg, rows, chunksize=8), 1):
+            if done % 500 == 0:
+                print(f"clipart {done}/{len(rows)}", flush=True)
             if isinstance(record, dict):
                 yield record
             else:
