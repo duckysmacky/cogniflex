@@ -1,5 +1,5 @@
 """Build one part of the image training pool (CFX_PART: ai_frontier, ai_other, real_photo, real_mixed, real_modern_0,
-real_modern_1, real_diverse).
+real_modern_1, real_diverse, real_art).
 
 Only permissively licensed sources (CC BY, CC0, CDLA-Permissive, Apache-2.0, MIT) are used. Generators that the
 benchmark holds out are skipped. Both classes go through the same step: long side capped at 1152, JPEG quality 95.
@@ -7,8 +7,11 @@ benchmark holds out are skipped. Both classes go through the same step: long sid
 
 import io
 import json
+import multiprocessing
 import os
 import re
+import subprocess
+import sys
 import urllib.request
 from collections import Counter
 from collections.abc import Callable, Iterator
@@ -31,6 +34,7 @@ HELD_OUT = re.compile(
 )
 FRONTIER, PD12M = "Thermostatic/frontier-synthetic-images-2026", "Spawning/PD12M"
 PD12M_REVISION = "867988b01138799b89d3ffdd5b4f7e1455951f32"
+CLIPART, CLIPART_REVISION = "nyuuzyou/openclipart", "fc4e8a250a3b80d49fab871c6fb4cab34a1dd5ad"
 MEGALITH, MEGALITH_REVISION = "Spawning/megalith-cc0", "3aa3a5760d944af63939db9eaf94fdd6c68af888"
 
 
@@ -107,6 +111,40 @@ def pd12m_photos() -> Iterator[dict]:
     return download(rows)
 
 
+def render_svg(row: dict) -> dict | str:
+    import cairosvg
+
+    try:
+        svg = row["svg_content"].encode()
+        png = cairosvg.svg2png(bytestring=svg, output_width=1024, background_color="white")
+        return finish(Row("clipart", "train", 0, "clipart", id=str(digest(row["page_url"]) % 10**12)), png, shrink)
+    except Exception as error:
+        return repr(error)[:60]
+
+
+def clipart(count: int) -> Iterator[dict]:
+    """CC0 vector drawings from Openclipart, made before image generators. Short files are icons, very long ones are slow."""
+    subprocess.run([sys.executable, "-m", "pip", "install", "-q", "cairosvg", "zstandard"], check=True)
+    import zstandard
+
+    rows = []
+    for index in (0, 6, 12):
+        with fs.open(f"datasets/{CLIPART}@{CLIPART_REVISION}/openclipart_{index:02d}.jsonl.zst") as handle:
+            for line in io.TextIOWrapper(zstandard.ZstdDecompressor().stream_reader(handle), "utf-8"):
+                r = json.loads(line)
+                if r["license"] == "CC0" and r["date_created"][:4] < "2022" and 20_000 < len(r["svg_content"]) < 1_000_000:
+                    rows.append({"page_url": r["page_url"], "svg_content": r["svg_content"]})
+    rows = sorted(rows, key=lambda r: digest(r["page_url"]))[: round(count * SCALE)]
+    rejected: Counter[str] = Counter()
+    with multiprocessing.Pool() as pool:
+        for record in pool.imap(render_svg, rows, chunksize=8):
+            if isinstance(record, dict):
+                yield record
+            else:
+                rejected[record] += 1
+    print("clipart rejected", rejected.most_common(4), flush=True)
+
+
 def pd12m(per_source: int) -> Iterator[dict]:
     """Public-domain art, scans, illustrations and nature photos, balanced over the museums and archives."""
     by_source: dict[str, list[dict]] = {}
@@ -165,6 +203,8 @@ def main() -> None:
             yield from run(job)
         if PART == "real_mixed":
             yield from pd12m(1500)
+        if PART == "real_art":
+            yield from clipart(5000)
         if PART == "real_diverse":
             yield from pd12m_photos()
         if PART.startswith("real_modern"):
