@@ -117,16 +117,6 @@ jobs:
       - uses: actions/checkout@v4
       - id: version
         run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-node@v4
-        with:
-          node-version-file: extension/.nvmrc
-          cache: yarn
-          cache-dependency-path: extension/yarn.lock
-      - name: Build extension
-        working-directory: extension
-        run: |
-          yarn install --frozen-lockfile
-          yarn build
       - name: Create GitHub release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -153,14 +143,9 @@ jobs:
           docker pull ghcr.io/${{ needs.prepare.outputs.owner }}/cogniflex-backend:${VERSION}
           docker pull ghcr.io/${{ needs.prepare.outputs.owner }}/cogniflex-inference:${VERSION}
           \`\`\`
-
-          ## Browser extension
-
-          Download \`cogniflex-extension-${VERSION}.zip\` from the assets below and load it as an unpacked extension.
           EOF
 
           gh release create "v${VERSION}" \
-            "extension/release/cogniflex-extension-${VERSION}.zip" \
             --title "v${VERSION} - Release" \
             --notes-file release-notes.md \
             --draft \

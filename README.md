@@ -2,8 +2,8 @@
 
 Detecting AI-generated content in real time
 
-[![Version](https://img.shields.io/github/v/release/duckysmacky/cogniflex?include_prereleases&label=version)](https://github.com/duckysmacky/cogniflex/releases)
-[![License](https://img.shields.io/github/license/duckysmacky/cogniflex)](LICENSE)
+[![Version](https://img.shields.io/github/v/release/cogniflex-ai/service?include_prereleases&label=version)](https://github.com/cogniflex-ai/service/releases)
+[![License](https://img.shields.io/github/license/cogniflex-ai/service)](LICENSE)
 
 ## About
 
@@ -38,7 +38,7 @@ The extension and the API work with the hosted instance at `https://cogniflex.ni
 
 The extension is not in the Chrome Web Store yet, so it is installed by hand in Chrome or another Chromium-based browser:
 
-1. Download `cogniflex-extension-<version>.zip` from the [latest release](https://github.com/duckysmacky/cogniflex/releases/latest) and unpack it
+1. Download `cogniflex-extension-<version>.zip` from the [extension releases](https://github.com/cogniflex-ai/extension/releases/latest) and unpack it
 2. Open `chrome://extensions` and turn on **Developer mode**
 3. Click **Load unpacked** and select the unpacked folder
 4. Open the extension popup and turn detection on with the switch at the top
@@ -80,7 +80,7 @@ No key is needed. Requests are limited to 100 per minute per IP address. Limits 
 | [cogniflex/litmus-text-en](https://huggingface.co/cogniflex/litmus-text-en) | AI-generated English text | DeBERTa-v3 |
 | [cogniflex/sepia-image](https://huggingface.co/cogniflex/sepia-image) | AI-generated images | PE-Core ViT-B/16 |
 
-The model cards describe the files, training data, evaluation and how to load each model. See [`model/`](model/README.md) for how they were trained.
+The model cards describe the files, training data, evaluation and how to load each model. See [cogniflex-ai/training](https://github.com/cogniflex-ai/training) for how they were trained.
 
 ## How it works
 
@@ -101,8 +101,8 @@ For text, both results are combined into one verdict. For images, only the model
 ## Self-hosting or running locally
 
 ```bash
-git clone https://github.com/duckysmacky/cogniflex.git
-cd cogniflex
+git clone https://github.com/cogniflex-ai/service.git
+cd service
 
 cp .env.example .env                              # then set DB_PASSWORD in .env
 uv run inference/scripts/download_models.py       # about 330 MB from Hugging Face
@@ -135,14 +135,17 @@ Put the backend behind a reverse proxy with HTTPS if it is reachable from the in
 
 | Directory | Content |
 |---|---|
-| [`extension/`](extension/README.md) | Browser extension |
 | [`backend/`](backend/README.md) | REST API and analysis pipeline |
 | [`inference/`](inference/README.md) | Service that runs the models |
-| [`model/`](model/README.md) | Research and training |
-| [`frontend/`](frontend/README.md) | Website, not functional yet |
+| [`proto/`](proto) | gRPC contract |
 | [`docs/`](docs) | Research and technical notes |
+
+Other Cogniflex repositories:
+- [cogniflex-ai/extension](https://github.com/cogniflex-ai/extension) - Browser extension
+- [cogniflex-ai/website](https://github.com/cogniflex-ai/website) - Website
+- [cogniflex-ai/training](https://github.com/cogniflex-ai/training) - ML research and training
 
 ## Contributing
 
-Bug reports and ideas are welcome in [issues](https://github.com/duckysmacky/cogniflex/issues). For code changes, branch from `dev` and open a pull request into `dev`. Each service README explains how to run that part locally, and [REVIEW.md](REVIEW.md) lists what reviewers look for.
+Bug reports and ideas are welcome in [issues](https://github.com/cogniflex-ai/service/issues). For code changes, branch from `dev` and open a pull request into `dev`. Each service README explains how to run that part locally, and [REVIEW.md](REVIEW.md) lists what reviewers look for.
 
