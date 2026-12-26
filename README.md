@@ -5,38 +5,14 @@ Backend REST API, gRPC inference server, and shared Protobuf contracts for [Cogn
 [![Version](https://img.shields.io/github/v/release/cogniflex-ai/service?include_prereleases&label=version)](https://github.com/cogniflex-ai/service/releases)
 [![Backend Tests](https://img.shields.io/github/actions/workflow/status/cogniflex-ai/service/backend-tests.yml?branch=dev&label=backend%20tests)](https://github.com/cogniflex-ai/service/actions/workflows/backend-tests.yml)
 [![License](https://img.shields.io/github/license/cogniflex-ai/service)](LICENSE)
-[![Hugging Face](https://img.shields.io/badge/Hugging%20Face-cogniflex-yellow?logo=huggingface&logoColor=black)](https://huggingface.co/cogniflex)
-
-![Java 25](https://img.shields.io/badge/Java-25-ED8B00?logo=openjdk&logoColor=white)
-![Spring Boot 4](https://img.shields.io/badge/Spring%20Boot-4-6DB33F?logo=springboot&logoColor=white)
-![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
-![PyTorch](https://img.shields.io/badge/PyTorch-CPU-EE4C2C?logo=pytorch&logoColor=white)
-![gRPC](https://img.shields.io/badge/gRPC-Protobuf%203-244C5A?logo=google&logoColor=white)
-![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 ## Architecture
 
 Each item is processed through static rules and/or dynamic ML inference, then fused into a probabilistic verdict (`human` or `ai`) with a confidence score:
 
-```text
-Client -> backend (HTTP :8080) -> inference (gRPC :50051)
-              |       |
-              v       v
-         postgres    redis
-```
-
-- **Static analysis** (`backend/`) - deterministic rules over text content, returning matched rules as evidence.
-- **Dynamic analysis** (`inference/`) - ML models served over gRPC returning class and confidence.
-- **Fusion** (`backend/`) - combines static and dynamic results for text; uses the model output alone for images.
-
-| Directory | Component | Stack |
-|---|---|---|
-| [`backend/`](backend/README.md) | REST API, static rules, fusion pipeline | Java 25, Spring Boot 4, Gradle |
-| [`inference/`](inference/README.md) | gRPC model-serving service | Python 3.12, uv, PyTorch (CPU) |
-| [`proto/`](proto) | gRPC contract (`proto/cogniflex/inference/`) | Protobuf 3 |
-| [`docs/`](docs) | Technical notes and documentation | Markdown |
-
-Both `backend` and `inference` generate code from `proto/` at build time. The `inference` service never calls `backend`. Video analysis is not implemented yet and returns HTTP `501` / gRPC `UNIMPLEMENTED`.
+- **Static analysis** - deterministic rules over text content, returning matched rules as evidence.
+- **Dynamic analysis** - ML models served over gRPC returning class and confidence.
+- **Fusion** - combines static and dynamic results for text; uses the model output alone for images.
 
 ## API
 
@@ -116,17 +92,6 @@ Put `backend` behind a reverse proxy with HTTPS before exposing it to the intern
 - **Inference**: see [inference/README.md](inference/README.md) for `just` recipes, model downloads, and gRPC test commands.
 - **Protobuf**: update `proto/cogniflex/inference/` carefully so both `backend` and `inference` continue to build and pass checks.
 
-## Related repositories
-
-- [cogniflex-ai/extension](https://github.com/cogniflex-ai/extension) - Browser extension ([latest release](https://github.com/cogniflex-ai/extension/releases/latest))
-- [cogniflex-ai/website](https://github.com/cogniflex-ai/website) - Website
-- [cogniflex-ai/training](https://github.com/cogniflex-ai/training) - ML research and training
-- [huggingface.co/cogniflex](https://huggingface.co/cogniflex) - Published model weights
-
 ## Contributing
 
 Report bugs and feature requests in [issues](https://github.com/cogniflex-ai/service/issues). For code changes, branch from `dev` and open a pull request into `dev`. See [REVIEW.md](REVIEW.md) for review guidelines.
-
-## License
-
-Licensed under the [GNU General Public License v3.0](LICENSE).
