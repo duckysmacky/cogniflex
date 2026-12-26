@@ -21,17 +21,15 @@ Not implemented yet: video analysis (requests are rejected as unsupported) and t
 |---|---|---|
 | `backend/` | REST API and analysis pipeline | Java 25, Spring Boot 4, Gradle |
 | `inference/` | gRPC model-serving service | Python 3.12, uv, just, PyTorch (CPU) |
-| `model/` | Research, training, evaluation (not deployed) | Python, Jupyter |
-| `extension/` | Chrome extension (Manifest V3) | React 19, TypeScript, Vite, yarn |
-| `frontend/` | Website shell (not in Docker Compose) | React 19, TypeScript, Vite, yarn |
 | `proto/cogniflex/inference/` | gRPC contract, single source of truth | Protobuf 3 |
 | `docs/` | Documentation and research for **humans** | Markdown |
 | `.context/` | Notes for **agents**, created when needed | Markdown |
 
+Related repositories under `cogniflex-ai`: `extension`, `website`, `training`.
+
 ## Architecture
 
-- `inference` never calls the backend and never imports from `model/`.
-- Extension content scripts never call the backend directly, only through the background service worker.
+- `inference` never calls the backend.
 - Backend and inference generate code from `proto/` at build time. A proto change must keep both
   working in the same PR.
 - Model files live in the `cogniflex/*` Hugging Face repos, pinned in `inference/weights/models.json`.
